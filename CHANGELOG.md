@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.11.1](https://github.com/iLovePizzaDC/migrainetracker-gui-v4/compare/v1.11.0...v1.11.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* avoid auto zoom on inputfield on mobile ([#202](https://github.com/iLovePizzaDC/migrainetracker-gui-v4/issues/202)) ([24902ca](https://github.com/iLovePizzaDC/migrainetracker-gui-v4/commit/24902cadf5e75cd624c5a070ed8f7e9dee2ae01d))
+* avoid auto zoom on inputfield on mobile ([#202](https://github.com/iLovePizzaDC/migrainetracker-gui-v4/issues/202)) ([bc84ac7](https://github.com/iLovePizzaDC/migrainetracker-gui-v4/commit/bc84ac792a1be3e4ae3ce5856922b1923b4792a1))
+
 ## [1.11.0](https://github.com/iLovePizzaDC/migrainetracker-gui-v4/compare/v1.10.2...v1.11.0) (2026-10-02)
 
 
