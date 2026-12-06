@@ -13,6 +13,8 @@ function Navigation() {
 		setIsOpen(!isOpen);
 	};
 
+	const availableNavigationLinks = useMemo(() => NAVIGATION_LINKS.filter(({ allowAnonymous }) => allowAnonymous || user !== null), [user])
+
 	return (
 		<header className='glass-chrome fixed left-0 top-0 z-30 w-full'>
 			<div className='page-padding-x mx-auto flex min-h-14 max-w-7xl items-center justify-between py-3'>
@@ -21,16 +23,20 @@ function Navigation() {
 						MigraineTracker
 					</span>
 					<p className='truncate text-sm text-white/75'>
-						{user ? `Sorry to see you, ${user.given_name}` : 'Welcome back'}
+						{user ? `Sorry to see you, ${user.given_name}` : 'Sorry to see you'}
 					</p>
 				</div>
 
-				<nav className='hidden lg:flex lg:items-center lg:gap-0.5' data-testid='desktop-nav'>
-					<NavigationLinks />
-				</nav>
-				<div className='lg:hidden'>
-					<MobileNavigationOptions toggleMenu={toggleMenu} isOpen={isOpen} />
-				</div>
+				{availableNavigationLinks.length > 0 &&
+					<>
+						<nav className='hidden lg:flex lg:items-center lg:gap-0.5' data-testid='desktop-nav'>
+							<NavigationLinks />
+						</nav>
+						<div className='lg:hidden'>
+							<MobileNavigationOptions toggleMenu={toggleMenu} isOpen={isOpen} />
+						</div>
+					</>
+				}
 			</div>
 
 			<Reveal open={isOpen} className='lg:hidden' data-testid='mobile-nav'>

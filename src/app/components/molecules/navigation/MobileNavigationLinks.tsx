@@ -9,9 +9,11 @@ interface IMobileNavigationLinks {
 export default function MobileNavigationLinks({ toggleMenu }: IMobileNavigationLinks) {
 	const { user } = useUser();
 
+	const availableNavigationLinks = useMemo(() => NAVIGATION_LINKS.filter(({ allowAnonymous }) => allowAnonymous || user !== null), [user])
+
 	return (
 		<div className='flex flex-col gap-1'>
-			{NAVIGATION_LINKS.filter(({ allowAnonymous }) => allowAnonymous || user !== null).map(
+			{availableNavigationLinks.map(
 				(navigationLink) => (
 					<NavigationLink
 						key={`mobilenavigationlink-${navigationLink.to}`}

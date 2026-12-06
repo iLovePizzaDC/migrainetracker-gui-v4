@@ -69,7 +69,7 @@ function TimePicker({
 				onBlur={() => {
 					if (value) onChange(finalizeTime(value));
 				}}
-				className='glass-input text-sm text-white'
+				className='glass-input text-white'
 			/>
 
 			{open && (
