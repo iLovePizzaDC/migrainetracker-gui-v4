@@ -1,9 +1,10 @@
 import MobileNavigationLinks from '@/app/components/molecules/navigation/MobileNavigationLinks';
 import MobileNavigationOptions from '@/app/components/molecules/navigation/MobileNavigationOptions';
 import NavigationLinks from '@/app/components/molecules/navigation/NavigationLinks';
+import { NAVIGATION_LINKS } from '@/app/constants/navigation-links';
 import Reveal from '@/shared/components/atoms/Reveal';
 import { useUser } from '@/shared/hooks/use-user';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 function Navigation() {
 	const { user } = useUser();
@@ -13,7 +14,10 @@ function Navigation() {
 		setIsOpen(!isOpen);
 	};
 
-	const availableNavigationLinks = useMemo(() => NAVIGATION_LINKS.filter(({ allowAnonymous }) => allowAnonymous || user !== null), [user])
+	const availableNavigationLinks = useMemo(
+		() => NAVIGATION_LINKS.filter(({ allowAnonymous }) => allowAnonymous || user !== null),
+		[user],
+	);
 
 	return (
 		<header className='glass-chrome fixed left-0 top-0 z-30 w-full'>
@@ -27,7 +31,7 @@ function Navigation() {
 					</p>
 				</div>
 
-				{availableNavigationLinks.length > 0 &&
+				{availableNavigationLinks.length > 0 && (
 					<>
 						<nav className='hidden lg:flex lg:items-center lg:gap-0.5' data-testid='desktop-nav'>
 							<NavigationLinks />
@@ -36,7 +40,7 @@ function Navigation() {
 							<MobileNavigationOptions toggleMenu={toggleMenu} isOpen={isOpen} />
 						</div>
 					</>
-				}
+				)}
 			</div>
 
 			<Reveal open={isOpen} className='lg:hidden' data-testid='mobile-nav'>
