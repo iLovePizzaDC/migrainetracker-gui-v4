@@ -34,7 +34,7 @@ describe('<Navigation />', () => {
 		it('renders greeting without name when user is null', () => {
 			render(<Navigation />);
 
-			expect(screen.getByText('Welcome back')).toBeInTheDocument();
+			expect(screen.getByText('Sorry to see you')).toBeInTheDocument();
 		});
 
 		it('renders greeting with name when user is set', () => {
@@ -74,14 +74,21 @@ describe('<Navigation />', () => {
 			expect(screen.getByTestId('mobile-nav-toggle')).toBeInTheDocument();
 		});
 
-		it('renders menu toggle when user is null', () => {
+		it('hides navigation controls when user is null', () => {
 			render(<Navigation />);
 
-			expect(screen.getByTestId('mobile-nav-toggle')).toBeInTheDocument();
+			expect(screen.queryByTestId('desktop-nav')).not.toBeInTheDocument();
+			expect(screen.queryByTestId('mobile-nav-toggle')).not.toBeInTheDocument();
 		});
 	});
 
 	describe('mobile menu toggle', () => {
+		beforeEach(() => {
+			vi.mocked(useUser).mockReturnValue({
+				user: { given_name: 'John' },
+			} as any);
+		});
+
 		it('opens mobile nav on toggle click', async () => {
 			render(<Navigation />);
 

@@ -48,7 +48,13 @@ body {
 	}
 
 	.glass-input {
-		@apply w-full rounded-xl border border-white/[0.12] bg-white/[0.05] px-3 py-2.5 text-sm text-white/90 backdrop-blur-sm transition-[border-color,background-color,box-shadow,opacity] duration-200 ease-soft placeholder:text-white/30 focus-visible:border-white/35 focus-visible:bg-white/[0.1] focus-visible:shadow-[0_0_0_1px_rgba(255,255,255,0.12)] focus-visible:outline-none focus-visible:ring-0 disabled:cursor-not-allowed disabled:opacity-40;
+		@apply w-full rounded-xl border border-white/[0.12] bg-white/[0.05] px-3 py-2.5 text-base text-white/90 backdrop-blur-sm transition-[border-color,background-color,box-shadow,opacity] duration-200 ease-soft placeholder:text-white/30 focus-visible:border-white/35 focus-visible:bg-white/[0.1] focus-visible:shadow-[0_0_0_1px_rgba(255,255,255,0.12)] focus-visible:outline-none focus-visible:ring-0 disabled:cursor-not-allowed disabled:opacity-40;
+	}
+
+	@media (hover: hover) and (pointer: fine) {
+		.glass-input {
+			@apply text-sm;
+		}
 	}
 
 	.glass-menu {
