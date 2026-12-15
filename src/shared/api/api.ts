@@ -34,18 +34,27 @@ api.interceptors.response.use(
 	(response) => response,
 	async (error) => {
 		const originalRequest = error.config;
+		const requestUrl = originalRequest?.url ?? '';
+		const isGoogleTokenExpired =
+			error.response?.status === 401 && error.response?.data?.error === GOOGLE_TOKEN_EXPIRED;
 
-		if (error.response?.status === 401 && error.response?.data?.error === GOOGLE_TOKEN_EXPIRED) {
+		if (isGoogleTokenExpired && !requestUrl.includes('auth/logout')) {
 			await fetchUserLogout();
 			return Promise.reject(error);
 		}
 
 		const isAuthSessionRequest =
-			originalRequest.url?.includes('auth/refresh') ||
-			originalRequest.url?.includes('auth/me') ||
-			originalRequest.url?.includes('auth/logout');
+			originalRequest?.url?.includes('auth/google') ||
+			originalRequest?.url?.includes('auth/refresh') ||
+			originalRequest?.url?.includes('auth/me') ||
+			originalRequest?.url?.includes('auth/logout');
 
-		if (error.response?.status === 401 && !originalRequest._retry && !isAuthSessionRequest) {
+		if (
+			error.response?.status === 401 &&
+			originalRequest &&
+			!originalRequest._retry &&
+			!isAuthSessionRequest
+		) {
 			if (isRefreshing) {
 				return new Promise((onSuccess, onError) => {
 					failedQueue.push({ onSuccess, onError });
@@ -69,7 +78,9 @@ api.interceptors.response.use(
 					.catch(async (err) => {
 						processQueue(err);
 						isRefreshing = false;
-						await fetchUserLogout();
+						if (err?.response?.data?.error !== GOOGLE_TOKEN_EXPIRED) {
+							await fetchUserLogout();
+						}
 						reject(err);
 					})
 					.finally(() => {

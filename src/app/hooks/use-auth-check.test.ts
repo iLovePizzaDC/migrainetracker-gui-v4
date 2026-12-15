@@ -2,7 +2,12 @@ import * as userApi from '@/shared/api/user.api';
 import { useAuthCheck } from '@/app/hooks/use-auth-check';
 import type { User } from '@/shared/types/user';
 import { renderHook, waitFor } from '@testing-library/react';
+import { StrictMode, type ReactNode, createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+function StrictWrapper({ children }: { children: ReactNode }) {
+	return createElement(StrictMode, null, children);
+}
 
 vi.mock('@/shared/api/user.api');
 
@@ -38,9 +43,10 @@ describe('useAuthCheck', () => {
 		it('calls fetchUserLogin when code is in URL', async () => {
 			window.location.search = '?code=abc123';
 
-			renderHook(() => useAuthCheck(setUser));
+			renderHook(() => useAuthCheck(setUser), { wrapper: StrictWrapper });
 
 			await waitFor(() => expect(userApi.fetchUserLogin).toHaveBeenCalledWith('abc123'));
+			expect(userApi.fetchUserLogin).toHaveBeenCalledTimes(1);
 		});
 
 		it('calls setUser with response user after login', async () => {
