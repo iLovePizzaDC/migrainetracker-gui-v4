@@ -1,6 +1,22 @@
 import { fetchUserInformation, fetchUserLogin } from '@/shared/api/user.api';
+import type { UserResponse } from '@/shared/api/types/user';
 import type { User } from '@/shared/types/user';
 import { useEffect, useState } from 'react';
+
+const loginAttempts = new Map<string, Promise<UserResponse>>();
+
+function loginOnce(code: string): Promise<UserResponse> {
+	const existing = loginAttempts.get(code);
+	if (existing) {
+		return existing;
+	}
+
+	const attempt = fetchUserLogin(code).finally(() => {
+		loginAttempts.delete(code);
+	});
+	loginAttempts.set(code, attempt);
+	return attempt;
+}
 
 export function useAuthCheck(setUser: (user: User | null) => void) {
 	const [authChecked, setAuthChecked] = useState(false);
@@ -11,7 +27,7 @@ export function useAuthCheck(setUser: (user: User | null) => void) {
 
 			try {
 				if (code) {
-					const response = await fetchUserLogin(code);
+					const response = await loginOnce(code);
 					setUser(response.user);
 
 					const url = new URL(window.location.href);
