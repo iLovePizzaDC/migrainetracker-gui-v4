@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.11.2](https://github.com/iLovePizzaDC/migrainetracker-gui-v4/compare/v1.11.1...v1.11.2) (2026-12-15)
+
+
+### Bug Fixes
+
+* fix login ([#205](https://github.com/iLovePizzaDC/migrainetracker-gui-v4/issues/205)) ([ede0e3b](https://github.com/iLovePizzaDC/migrainetracker-gui-v4/commit/ede0e3bc78969c27863d5dbe603e77ff348f8a28))
+* fix login ([#205](https://github.com/iLovePizzaDC/migrainetracker-gui-v4/issues/205)) ([dfd473c](https://github.com/iLovePizzaDC/migrainetracker-gui-v4/commit/dfd473c1c69f604c9f3e1350b0bd407c443ecc6b))
+
 ## [1.11.1](https://github.com/iLovePizzaDC/migrainetracker-gui-v4/compare/v1.11.0...v1.11.1) (2026-12-06)
 
 
