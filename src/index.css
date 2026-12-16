@@ -261,7 +261,7 @@ body {
 	}
 
 	.tooltip-arrow {
-		@apply absolute -top-1 left-1/2 block h-2 w-2 -translate-x-1/2 rotate-45 border-l border-t border-white/[0.12] bg-neutral-950/90;
+		@apply absolute -top-1 block h-2 w-2 -translate-x-1/2 rotate-45 border-l border-t border-white/[0.12] bg-neutral-950/90;
 	}
 
 	.icon-btn {
