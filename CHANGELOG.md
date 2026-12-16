@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.11.3](https://github.com/iLovePizzaDC/migrainetracker-gui-v4/compare/v1.11.2...v1.11.3) (2026-12-16)
+
+
+### Bug Fixes
+
+* fix tooltip positioning ([#208](https://github.com/iLovePizzaDC/migrainetracker-gui-v4/issues/208)) ([1ef718f](https://github.com/iLovePizzaDC/migrainetracker-gui-v4/commit/1ef718f78e26f715c8b5986a0de6ef1905c53c41))
+* fix tooltip positioning ([#208](https://github.com/iLovePizzaDC/migrainetracker-gui-v4/issues/208)) ([0ac3149](https://github.com/iLovePizzaDC/migrainetracker-gui-v4/commit/0ac31495dc2abdab1ac9361a087d96c07c506c87))
+
 ## [1.11.2](https://github.com/iLovePizzaDC/migrainetracker-gui-v4/compare/v1.11.1...v1.11.2) (2026-12-15)
 
 
