@@ -15,7 +15,7 @@ function Tooltip({ content, children, className = '' }: ITooltip) {
 
 	const [open, setOpen] = useState(false);
 
-	const { coords } = useTooltip(anchorRef, open);
+	const { coords } = useTooltip(anchorRef, popupRef, open);
 
 	useClickOutside([anchorRef, popupRef], () => {
 		setOpen(false);
@@ -38,8 +38,7 @@ function Tooltip({ content, children, className = '' }: ITooltip) {
 		() => ({
 			top: coords.top,
 			left: coords.left,
-			position: 'absolute',
-			transform: 'translateX(-50%)',
+			position: 'fixed',
 		}),
 		[coords.top, coords.left],
 	);
@@ -61,7 +60,7 @@ function Tooltip({ content, children, className = '' }: ITooltip) {
 				createPortal(
 					<div ref={popupRef} role='tooltip' style={popupStyle} className='tooltip-panel'>
 						{content}
-						<span className='tooltip-arrow' aria-hidden='true' />
+						<span className='tooltip-arrow' style={{ left: coords.arrowLeft }} aria-hidden='true' />
 					</div>,
 					document.body,
 				)}
