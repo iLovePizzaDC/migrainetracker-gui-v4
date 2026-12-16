@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.11.4](https://github.com/iLovePizzaDC/migrainetracker-gui-v4/compare/v1.11.3...v1.11.4) (2026-12-16)
+
+
+### Reverts
+
+* use built in token ([#215](https://github.com/iLovePizzaDC/migrainetracker-gui-v4/issues/215)) ([ba28b99](https://github.com/iLovePizzaDC/migrainetracker-gui-v4/commit/ba28b99bba4b645e42e2e449c4581759edfae4c0))
+* use built in token ([#215](https://github.com/iLovePizzaDC/migrainetracker-gui-v4/issues/215)) ([4de915c](https://github.com/iLovePizzaDC/migrainetracker-gui-v4/commit/4de915c3d4664e53b2fb69ed1eaa8d83df3fc04e))
+
 ## [1.11.3](https://github.com/iLovePizzaDC/migrainetracker-gui-v4/compare/v1.11.2...v1.11.3) (2026-12-16)
 
 
