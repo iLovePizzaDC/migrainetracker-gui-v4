@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/features/calendar/hooks/use-tooltip', () => ({
 	useTooltip: () => ({
-		coords: { top: 0, left: 0 },
+		coords: { top: 0, left: 0, arrowLeft: 0 },
 	}),
 }));
 
