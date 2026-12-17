@@ -1,6 +1,7 @@
 import { fetchUserMedicinesGet } from '@/shared/api/medicine.api';
 import { UserContext } from '@/shared/context/user-context';
 import { UserProvider } from '@/shared/hooks/user-provider';
+import { MEDICINE_TYPES } from '@/shared/constants/user/medicine';
 import type { Medicine } from '@/shared/types/medicine';
 import { act, render, renderHook, screen, waitFor } from '@testing-library/react';
 import { useContext } from 'react';
@@ -9,13 +10,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('@/shared/api/medicine.api');
 
 const mockMedicines: Medicine[] = [
-	{ id: 'med-1', name: 'Medicine 1', abbreviation: 'med_1', type: 'painkiller' } as Medicine,
+	{
+		id: 'med-1',
+		name: 'Medicine 1',
+		abbreviation: 'med_1',
+		type: MEDICINE_TYPES.PAINKILLER,
+	},
 	{
 		id: 'med-2',
 		name: 'Medicine 2',
 		abbreviation: 'med_2',
-		type: 'migraine-painkiller',
-	} as Medicine,
+		type: MEDICINE_TYPES.MIGRAINE_PAINKILLER,
+	},
 ];
 
 const mockUser = { id: 'user-1', name: 'Test User' } as any;
@@ -135,7 +141,12 @@ describe('UserProvider', () => {
 
 		it('adds medicine to empty list', () => {
 			const result = renderWithProvider();
-			const newMedicine = { abbreviation: 'new_med', name: 'New Medicine' } as Medicine;
+			const newMedicine: Medicine = {
+				id: 'med-new',
+				abbreviation: 'new_med',
+				name: 'New Medicine',
+				type: MEDICINE_TYPES.PAINKILLER,
+			};
 
 			act(() => {
 				result.current.addMedicine(newMedicine);
@@ -155,7 +166,12 @@ describe('UserProvider', () => {
 				expect(result.current.medicines).toEqual(mockMedicines);
 			});
 
-			const newMedicine = { abbreviation: 'new_med', name: 'New Medicine' } as Medicine;
+			const newMedicine: Medicine = {
+				id: 'med-new',
+				abbreviation: 'new_med',
+				name: 'New Medicine',
+				type: MEDICINE_TYPES.PAINKILLER,
+			};
 
 			act(() => {
 				result.current.addMedicine(newMedicine);
@@ -186,7 +202,12 @@ describe('UserProvider', () => {
 
 		it('adds medicine when medicines is null', () => {
 			const result = renderWithProvider();
-			const newMedicine = { abbreviation: 'new_med', name: 'New Medicine' } as Medicine;
+			const newMedicine: Medicine = {
+				id: 'med-new',
+				abbreviation: 'new_med',
+				name: 'New Medicine',
+				type: MEDICINE_TYPES.PAINKILLER,
+			};
 
 			act(() => {
 				result.current.addMedicine(newMedicine);

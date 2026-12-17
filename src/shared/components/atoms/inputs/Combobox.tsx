@@ -41,11 +41,12 @@ function Combobox({
 	const filtered =
 		query === ''
 			? options
-			: options.filter(
-					(option) =>
-						option.label.toLowerCase().includes(query.toLowerCase()) ||
-						option.value.toLowerCase().includes(query.toLowerCase()),
-				);
+			: options.filter((option) => {
+					const normalizedQuery = query.toLowerCase();
+					const label = option.label?.toLowerCase() ?? '';
+					const value = option.value?.toLowerCase() ?? '';
+					return label.includes(normalizedQuery) || value.includes(normalizedQuery);
+				});
 
 	return (
 		<div ref={ref} className='input-field w-full'>

@@ -160,6 +160,14 @@ export const fetchNewEntry = async (
 	}
 };
 
+export const fetchDeleteMigraineEvent = async (date: string): Promise<void> => {
+	try {
+		await api.delete('MigraineEvent', { params: { date } });
+	} catch {
+		throw new Error('Failed to delete migraine event');
+	}
+};
+
 export const fetchMidasScore = async (end: string) => {
 	try {
 		const response = await api.get('MidasScore', {

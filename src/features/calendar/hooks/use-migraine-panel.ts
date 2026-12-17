@@ -1,5 +1,6 @@
 import { useCalendar } from '@/features/calendar/hooks/use-calendar';
-import { fetchNewEntry } from '@/shared/api/migraine.api';
+import { useMedicineStock } from '@/features/medicine-stock/hooks/use-medicine-stock';
+import { fetchDeleteMigraineEvent, fetchNewEntry } from '@/shared/api/migraine.api';
 import { formatDateToUs } from '@/shared/utils/date';
 import { FEEDBACK_TYPES, type FeedbackType } from '@/shared/constants/button/feedback';
 import type { Entry } from '@/features/calendar/types/calendar';
@@ -14,11 +15,14 @@ export function useMigrainePanel(
 	prefilled?: Entry | null,
 ) {
 	const { refetchEvents } = useCalendar();
+	const { reloadStock } = useMedicineStock();
 
 	const [form, setForm] = useState<Entry>(() => getInitialFormState(prefilled));
 	const [areInputsDisabled, setAreInputsDisabled] = useState(disabled);
 	const [cacheFeedback, setCacheFeedback] = useState<FeedbackType>(FEEDBACK_TYPES.NULL);
 	const [saveFeedback, setSaveFeedback] = useState<FeedbackType>(FEEDBACK_TYPES.NULL);
+	const [deleteFeedback, setDeleteFeedback] = useState<FeedbackType>(FEEDBACK_TYPES.NULL);
+	const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
 	const [isLoading, setIsLoading] = useState(false);
 	const [prevDate, setPrevDate] = useState(date);
 	const [prevDisabled, setPrevDisabled] = useState(disabled);
@@ -35,6 +39,8 @@ export function useMigrainePanel(
 		setAreInputsDisabled(disabled);
 		setCacheFeedback(FEEDBACK_TYPES.NULL);
 		setSaveFeedback(FEEDBACK_TYPES.NULL);
+		setDeleteFeedback(FEEDBACK_TYPES.NULL);
+		setIsConfirmingDelete(false);
 		setForm(getInitialFormState(prefilled));
 	}
 
@@ -63,6 +69,7 @@ export function useMigrainePanel(
 			setSaveFeedback(FEEDBACK_TYPES.SUCCESS);
 
 			await refetchEvents();
+			await reloadStock();
 
 			onClose();
 		} catch (err) {
@@ -71,6 +78,35 @@ export function useMigrainePanel(
 		} finally {
 			setIsLoading(false);
 		}
+	};
+
+	const deleteEntry = async () => {
+		try {
+			setIsLoading(true);
+			setDeleteFeedback(FEEDBACK_TYPES.NULL);
+
+			await fetchDeleteMigraineEvent(formatDateToUs(date));
+			await refetchEvents();
+			await reloadStock();
+
+			onClose();
+		} catch (err) {
+			console.error(err);
+			setDeleteFeedback(FEEDBACK_TYPES.ERROR);
+			setIsConfirmingDelete(false);
+		} finally {
+			setIsLoading(false);
+		}
+	};
+
+	const requestDelete = () => {
+		if (!isConfirmingDelete) {
+			setDeleteFeedback(FEEDBACK_TYPES.NULL);
+			setIsConfirmingDelete(true);
+			return;
+		}
+
+		void deleteEntry();
 	};
 
 	const saveNewEntry = () => {
@@ -97,11 +133,14 @@ export function useMigrainePanel(
 		setAreInputsDisabled,
 		cacheFeedback,
 		saveFeedback,
+		deleteFeedback,
+		isConfirmingDelete,
 		isLoading,
 		form,
 		updateForm,
 		showMedicine,
 		submitNewEntry,
 		saveNewEntry,
+		requestDelete,
 	} as const;
 }

@@ -32,8 +32,8 @@ const mockFilter = {
 };
 
 const mockMedicines = [
-	{ name: 'Med A', abbreviation: 'med_a', type: MEDICINE_TYPES.PAINKILLER },
-	{ name: 'Med B', abbreviation: 'med_b', type: MEDICINE_TYPES.MIGRAINE_PAINKILLER },
+	{ id: 'med-a', name: 'Med A', abbreviation: 'med_a', type: MEDICINE_TYPES.PAINKILLER },
+	{ id: 'med-b', name: 'Med B', abbreviation: 'med_b', type: MEDICINE_TYPES.MIGRAINE_PAINKILLER },
 ];
 
 describe('fetchAreaData', () => {

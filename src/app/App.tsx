@@ -5,6 +5,7 @@ import '@/app/styles/App.css';
 import { getSeasonBackground } from '@/app/utils/season-background';
 import CalendarPage from '@/pages/CalendarPage';
 import OverviewPage from '@/pages/OverviewPage';
+import StockPage from '@/pages/StockPage';
 import LandingPage from '@/pages/LandingPage';
 import ImpressumPage from '@/pages/legal/ImpressumPage';
 import PrivacyPage from '@/pages/legal/PrivacyPage';
@@ -52,6 +53,14 @@ function App() {
 								element={
 									<ProtectedRoute user={user}>
 										<CalendarPage />
+									</ProtectedRoute>
+								}
+							/>
+							<Route
+								path='/stock'
+								element={
+									<ProtectedRoute user={user}>
+										<StockPage />
 									</ProtectedRoute>
 								}
 							/>

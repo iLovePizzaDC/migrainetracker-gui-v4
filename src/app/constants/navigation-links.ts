@@ -9,6 +9,10 @@ export const NAV_LINK_STATES = {
 		label: 'Calendar',
 		allowAnonymous: false,
 	},
+	STOCK: {
+		label: 'Stock',
+		allowAnonymous: false,
+	},
 } as const;
 
 export type NAV_LINK = (typeof NAV_LINK_STATES)[keyof typeof NAV_LINK_STATES]['label'];
