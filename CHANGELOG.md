@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.12.0](https://github.com/iLovePizzaDC/migrainetracker-gui-v4/compare/v1.11.4...v1.12.0) (2026-12-17)
+
+
+### Features
+
+* add stock ([#220](https://github.com/iLovePizzaDC/migrainetracker-gui-v4/issues/220)) ([d7d1633](https://github.com/iLovePizzaDC/migrainetracker-gui-v4/commit/d7d1633586b58e37ab85d0fe1a4d77f2a834aa6f))
+* group areachart points on large time frames ([#219](https://github.com/iLovePizzaDC/migrainetracker-gui-v4/issues/219)) ([595febf](https://github.com/iLovePizzaDC/migrainetracker-gui-v4/commit/595febfcf101f67b2635351d4c6de40664739070))
+
+
+### Bug Fixes
+
+* add misssing id to type ([#218](https://github.com/iLovePizzaDC/migrainetracker-gui-v4/issues/218)) ([4c8b9a4](https://github.com/iLovePizzaDC/migrainetracker-gui-v4/commit/4c8b9a444a08a4bf800cab3e34ed918829f135b7))
+
 ## [1.11.4](https://github.com/iLovePizzaDC/migrainetracker-gui-v4/compare/v1.11.3...v1.11.4) (2026-12-16)
 
 
