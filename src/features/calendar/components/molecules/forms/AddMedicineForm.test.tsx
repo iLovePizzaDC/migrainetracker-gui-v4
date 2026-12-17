@@ -3,6 +3,7 @@ import { fetchUserMedicinesPost } from '@/shared/api/medicine.api';
 import { MEDICINE_TYPES } from '@/shared/constants/user/medicine';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { AxiosError, type InternalAxiosRequestConfig } from 'axios';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mockMedLabel = 'test medicine';
@@ -81,7 +82,13 @@ describe('<AddMedicineForm />', () => {
 	});
 
 	it('submits form correctly when valid', async () => {
-		vi.mocked(fetchUserMedicinesPost).mockResolvedValueOnce(undefined as any);
+		const created = {
+			id: 'med-1',
+			name: 'Test medicine',
+			abbreviation: 'tst_med',
+			type: MEDICINE_TYPES.MIGRAINE_PAINKILLER,
+		};
+		vi.mocked(fetchUserMedicinesPost).mockResolvedValueOnce(created);
 
 		render(<AddMedicineForm show />);
 
@@ -90,20 +97,41 @@ describe('<AddMedicineForm />', () => {
 
 		await user.click(screen.getByRole('button', { name: 'Save' }));
 
-		expect(fetchUserMedicinesPost).toHaveBeenCalledWith(
-			'Test medicine',
-			'tst_med',
-			MEDICINE_TYPES.MIGRAINE_PAINKILLER,
-		);
-
-		expect(mockAddMedicine).toHaveBeenCalledWith({
+		expect(fetchUserMedicinesPost).toHaveBeenCalledWith({
 			name: 'Test medicine',
 			abbreviation: 'tst_med',
 			type: MEDICINE_TYPES.MIGRAINE_PAINKILLER,
 		});
 
+		expect(mockAddMedicine).toHaveBeenCalledWith(created);
+
 		expect(screen.getByLabelText('Name')).toHaveValue('');
 		expect(screen.getByLabelText('Abbreviation')).toHaveValue('');
+	});
+
+	it('explains a taken abbreviation when the API returns 400', async () => {
+		const config = {} as InternalAxiosRequestConfig;
+		vi.mocked(fetchUserMedicinesPost).mockRejectedValueOnce(
+			new AxiosError('Request failed with status code 400', 'ERR_BAD_REQUEST', config, null, {
+				data: 'already exists',
+				status: 400,
+				statusText: 'Bad Request',
+				headers: {},
+				config,
+			}),
+		);
+
+		render(<AddMedicineForm show />);
+
+		await user.type(screen.getByLabelText('Name'), 'Test medicine');
+		await user.type(screen.getByLabelText('Abbreviation'), 'tst_med');
+		await user.click(screen.getByRole('button', { name: 'Save' }));
+
+		expect(mockAddMedicine).not.toHaveBeenCalled();
+		expect(screen.getByRole('alert')).toHaveTextContent(
+			'This abbreviation is already taken. Choose a different one, or use the exact same name as the existing medicine.',
+		);
+		expect(screen.getByLabelText('Abbreviation')).toHaveValue('tst_med');
 	});
 
 	it('shows error message if API call fails', async () => {

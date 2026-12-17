@@ -1,7 +1,7 @@
 import { fetchUserMedicinesPost } from '@/shared/api/medicine.api';
 import Reveal from '@/shared/components/atoms/Reveal';
-import DropdownInput from '@/shared/components/atoms/inputs/DropdownInput';
 import SubmitButton from '@/shared/components/atoms/SubmitButton';
+import DropdownInput from '@/shared/components/atoms/inputs/DropdownInput';
 import TextInput from '@/shared/components/atoms/inputs/TextInput';
 import { BUTTON_TYPES } from '@/shared/constants/input/button';
 import {
@@ -10,7 +10,11 @@ import {
 	type MedicineType,
 } from '@/shared/constants/user/medicine';
 import { useUser } from '@/shared/hooks/use-user';
+import axios from 'axios';
 import { useCallback, useMemo, useState } from 'react';
+
+const ABBREVIATION_TAKEN_MESSAGE =
+	'This abbreviation is already taken. Choose a different one, or use the exact same name as the existing medicine.';
 
 interface IAddMedicineForm {
 	show: boolean;
@@ -49,14 +53,19 @@ function AddMedicineForm({ show }: IAddMedicineForm) {
 			setIsSubmitting(true);
 			setError(null);
 
-			await fetchUserMedicinesPost(name, abbreviation, type);
-			addMedicine({ name, abbreviation, type });
+			const created = await fetchUserMedicinesPost({ name, abbreviation, type });
+			addMedicine(created);
 
 			setName('');
 			setAbbreviation('');
 			setType(MEDICINE_TYPES.MIGRAINE_PAINKILLER);
-		} catch {
-			setError('Could not save medicine. Please try again.');
+		} catch (error) {
+			const abbreviationTaken = axios.isAxiosError(error) && error.response?.status === 400;
+			setError(
+				abbreviationTaken
+					? ABBREVIATION_TAKEN_MESSAGE
+					: 'Could not save medicine. Please try again.',
+			);
 		} finally {
 			setIsSubmitting(false);
 		}

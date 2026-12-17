@@ -93,6 +93,21 @@ describe('<Combobox />', () => {
 			expect(screen.queryByText('Banana')).not.toBeInTheDocument();
 		});
 
+		it('keeps filtering when an option has no label', async () => {
+			render(
+				<Combobox
+					{...defaultProps}
+					options={[...mockOptions, { label: undefined, value: 'ibu' } as unknown as DropdownOption]}
+				/>,
+			);
+
+			await user.click(screen.getByRole('combobox'));
+			await user.type(screen.getByRole('combobox'), 'app');
+
+			expect(await screen.findByText('Apple')).toBeInTheDocument();
+			expect(screen.queryByText('Banana')).not.toBeInTheDocument();
+		});
+
 		it('shows "No results" when query matches nothing', async () => {
 			render(<Combobox {...defaultProps} />);
 

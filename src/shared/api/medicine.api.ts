@@ -1,18 +1,18 @@
 import { api } from '@/shared/api/api';
-import type { Medicine } from '@/shared/types/medicine';
+import type { Medicine, NewMedicine } from '@/shared/types/medicine';
 
 export const fetchUserMedicinesGet = async (): Promise<Medicine[]> => {
 	const response = await api.get('UserMedicine');
 	return response.data;
 };
 
-export const fetchUserMedicinesPost = async (
-	name: string,
-	abbreviation: string,
-	type: string,
-): Promise<Medicine> => {
+export const fetchUserMedicinesPost = async (medicine: NewMedicine): Promise<Medicine> => {
 	const response = await api.post('UserMedicine', null, {
-		params: { name, abbreviation, type },
+		params: {
+			name: medicine.name,
+			abbreviation: medicine.abbreviation,
+			type: medicine.type,
+		},
 	});
 	return response.data;
 };
