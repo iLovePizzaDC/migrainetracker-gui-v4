@@ -53,8 +53,8 @@ describe('debounce', () => {
 	it('runs a later call after an earlier one has finished', async () => {
 		let release: (() => void) | undefined;
 		let hangNext = true;
-		const fn = vi.fn(
-			(_value: string) =>
+		const fn = vi.fn<(value: string) => Promise<void>>(
+			() =>
 				new Promise<void>((resolve) => {
 					if (!hangNext) {
 						resolve();
