@@ -102,6 +102,7 @@ function ChartCard({
 						) : chartType === CHART_TYPES.AREA ? (
 							<AreaChart
 								data={areaData}
+								timeframeUnit={timeframeUnit}
 								showThresholdLine={cardType === CARD_TYPES.MOH}
 								thresholdY={cardType === CARD_TYPES.MOH ? 10 : undefined}
 							/>
