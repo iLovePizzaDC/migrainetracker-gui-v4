@@ -11,9 +11,10 @@ import { useMemo, useState } from 'react';
 interface IAddStockForm {
 	medicines: Medicine[];
 	onAdd: (draft: NewMedicineStock) => Promise<void>;
+	onCancel: () => void;
 }
 
-function AddStockForm({ medicines, onAdd }: IAddStockForm) {
+function AddStockForm({ medicines, onAdd, onCancel }: IAddStockForm) {
 	const [medicineId, setMedicineId] = useState(medicines[0]?.id ?? '');
 	const [quantity, setQuantity] = useState('1');
 	const [error, setError] = useState('');
@@ -89,7 +90,14 @@ function AddStockForm({ medicines, onAdd }: IAddStockForm) {
 					{error}
 				</p>
 			)}
-			<div className='flex justify-end'>
+			<div className='flex justify-end gap-3'>
+				<SubmitButton
+					type={BUTTON_TYPES.BUTTON}
+					label='Cancel'
+					variant='secondary'
+					onClick={onCancel}
+					disabled={isSaving}
+				/>
 				<SubmitButton
 					type={BUTTON_TYPES.SUBMIT}
 					label='Add'

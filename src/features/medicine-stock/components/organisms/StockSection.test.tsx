@@ -98,6 +98,8 @@ describe('<StockSection />', () => {
 	it('adds stock for a medicine that is not listed yet', async () => {
 		render(<StockSection />);
 
+		expect(screen.queryByLabelText('Doses at home')).not.toBeInTheDocument();
+		await user.click(screen.getByRole('button', { name: 'Add what you have at home' }));
 		await user.clear(screen.getByLabelText('Doses at home'));
 		await user.type(screen.getByLabelText('Doses at home'), '9');
 		await user.click(screen.getByRole('button', { name: 'Add' }));
@@ -107,5 +109,16 @@ describe('<StockSection />', () => {
 			quantity: 9,
 			lowStockAt: 5,
 		});
+		expect(screen.queryByLabelText('Doses at home')).not.toBeInTheDocument();
+	});
+
+	it('hides the form again when adding is cancelled', async () => {
+		render(<StockSection />);
+
+		await user.click(screen.getByRole('button', { name: 'Add what you have at home' }));
+		await user.click(screen.getByRole('button', { name: 'Cancel' }));
+
+		expect(screen.queryByLabelText('Doses at home')).not.toBeInTheDocument();
+		expect(screen.getByRole('button', { name: 'Add what you have at home' })).toBeInTheDocument();
 	});
 });
