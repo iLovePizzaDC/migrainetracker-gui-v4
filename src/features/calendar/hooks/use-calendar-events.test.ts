@@ -27,8 +27,7 @@ vi.mock('@/features/calendar/utils/event-mapper', () => ({
 	mapProphylaxisEvents: vi.fn((raw: RawEventResponse[]) =>
 		raw.map((event) => ({
 			date: new Date(event.start.date),
-			description:
-				typeof event.description === 'string' ? JSON.parse(event.description) : event.description,
+			description: event.description,
 			recurrence: event.recurrence,
 		})),
 	),
@@ -50,7 +49,7 @@ const makeRawProphylaxisEvent = (dateStr: string, overrides: Partial<RawEventRes
 	({
 		start: { date: dateStr },
 		summary: 'Prophylaxis',
-		description: JSON.stringify({ medication: 'Aimovig', dose: '70mg' }),
+		description: { medication: 'Aimovig', dose: '70mg' },
 		recurrence: ['RRULE:FREQ=WEEKLY;INTERVAL=4'],
 		...overrides,
 	}) as unknown as RawEventResponse;
@@ -138,7 +137,7 @@ describe('useCalendarEvents', () => {
 		it('maps fetched prophylaxis events', async () => {
 			vi.mocked(fetchProphylaxisEvents).mockResolvedValue([
 				makeRawProphylaxisEvent('2026-01-12', {
-					description: JSON.stringify({ medication: 'Aimovig', dose: '70mg' }),
+					description: { medication: 'Aimovig', dose: '70mg' },
 					recurrence: ['RRULE:FREQ=WEEKLY;INTERVAL=4'],
 				}),
 			]);

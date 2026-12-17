@@ -3,7 +3,7 @@ import type { Filter, RawAreaChartResponse, RawEventResponse } from '@/shared/ap
 import type { IntensityType, SymptomType } from '@/shared/constants/event/event-details';
 import type { AppendDuration, AppendMedicine, AppendMidas } from '@/shared/types/calendar';
 import { parseTimeToDecimal } from '@/shared/utils/date';
-import { formatEffectiveness, formatMedicine } from '@/shared/utils/event-parser';
+import { formatTakenMedicines } from '@/shared/utils/event-parser';
 import axios from 'axios';
 import type { CardType, TimeFrameUnit } from '@/shared/types/card';
 
@@ -133,8 +133,7 @@ export const fetchNewEntry = async (
 	medicines: AppendMedicine[],
 	midas: AppendMidas,
 ): Promise<RawEventResponse> => {
-	const medicineString: string = formatMedicine(medicines);
-	const effectivenessString: string = formatEffectiveness(medicines);
+	const taken = formatTakenMedicines(medicines);
 
 	const formattedDurations = durations.map((duration) => ({
 		start: parseTimeToDecimal(duration.startTime).toString(),
@@ -145,8 +144,8 @@ export const fetchNewEntry = async (
 		duration: formattedDurations,
 		intensity,
 		symptoms,
-		medicine: medicineString,
-		effectiveness: effectivenessString,
+		medicine: taken.medicine,
+		effectiveness: taken.effectiveness,
 		midas,
 	};
 

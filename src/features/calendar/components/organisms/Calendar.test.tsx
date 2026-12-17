@@ -56,8 +56,8 @@ const mockEvent1 = {
 		],
 		intensity: INTENSITY_TYPES.HIGH,
 		symptoms: [SYMPTOM_TYPES.NOISE, SYMPTOM_TYPES.LIGHT, SYMPTOM_TYPES.SMELL],
-		medicine: `${mockMedValue}_1`,
-		effectiveness: [EFFECTIVENESS_TYPES.EFFECTIVE],
+		medicine: { [`${mockMedValue}_1`]: 1 },
+		effectiveness: { [`${mockMedValue}_1`]: EFFECTIVENESS_TYPES.EFFECTIVE },
 		midas: {
 			workMissed: true,
 			workImpaired: false,
@@ -79,8 +79,8 @@ const mockEvent2 = {
 		],
 		intensity: INTENSITY_TYPES.HIGH,
 		symptoms: [SYMPTOM_TYPES.NOISE, SYMPTOM_TYPES.LIGHT, SYMPTOM_TYPES.SMELL],
-		medicine: `${mockMedValue}_1`,
-		effectiveness: [EFFECTIVENESS_TYPES.EFFECTIVE],
+		medicine: { [`${mockMedValue}_1`]: 1 },
+		effectiveness: { [`${mockMedValue}_1`]: EFFECTIVENESS_TYPES.EFFECTIVE },
 		midas: {
 			workMissed: true,
 			workImpaired: false,

@@ -1,3 +1,8 @@
+import type {
+	EffectivenessType,
+	IntensityType,
+	SymptomType,
+} from '@/shared/constants/event/event-details';
 import type { ChartType } from '@/shared/types/chart';
 
 type EventCreator = {
@@ -23,6 +28,26 @@ export type Filter = {
 	effectiveness?: string;
 };
 
+export type MigraineEventDescription = {
+	duration: { start: string | number; end: string | number }[];
+	intensity: IntensityType;
+	symptoms: SymptomType[];
+	medicine: Record<string, number>;
+	effectiveness: Record<string, EffectivenessType>;
+	midas?: {
+		workMissed?: boolean;
+		workImpaired?: boolean;
+		choresMissed?: boolean;
+		choresImpaired?: boolean;
+		socialMissed?: boolean;
+	};
+};
+
+export type ProphylaxisEventDescription = {
+	medication: string;
+	dose: string;
+};
+
 export type RawEventResponse = {
 	kind: string;
 	etag: string;
@@ -32,7 +57,7 @@ export type RawEventResponse = {
 	created: string;
 	updated: string;
 	summary: string;
-	description: string;
+	description: MigraineEventDescription | ProphylaxisEventDescription;
 	visibility: string;
 	colorId: string;
 	creator: EventCreator;

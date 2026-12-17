@@ -54,8 +54,8 @@ const mockEvent = {
 		],
 		intensity: INTENSITY_TYPES.HIGH,
 		symptoms: [SYMPTOM_TYPES.NOISE, SYMPTOM_TYPES.LIGHT, SYMPTOM_TYPES.SMELL],
-		medicine: mockMedValue,
-		effectiveness: [EFFECTIVENESS_TYPES.EFFECTIVE],
+		medicine: { [mockMedValue]: 1 },
+		effectiveness: { [mockMedValue]: EFFECTIVENESS_TYPES.EFFECTIVE },
 		midas: {
 			workMissed: true,
 			workImpaired: false,

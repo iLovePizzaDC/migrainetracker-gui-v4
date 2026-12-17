@@ -2,11 +2,17 @@ import type { MigraineDescription, MigraineEvent } from '@/features/calendar/typ
 import { ANY_FILTER_TYPE, EFFECTIVENESS_TYPES } from '@/shared/constants/event/event-details';
 import type { EventFilter } from '@/shared/types/event';
 
-function getEventMedicines(medicine: string): string[] {
-	return medicine
-		.split(',')
-		.map((m) => m.trim().toLowerCase())
+function getEventMedicines(medicine: MigraineDescription['medicine']): string[] {
+	return Object.keys(medicine)
+		.map((name) => name.trim().toLowerCase())
 		.filter(Boolean);
+}
+
+function effectivenessFor(description: MigraineDescription, abbreviation: string) {
+	const match = Object.entries(description.effectiveness).find(
+		([name]) => name.trim().toLowerCase() === abbreviation,
+	);
+	return match?.[1];
 }
 
 function matchesIntensity(description: MigraineDescription, filter: EventFilter): boolean {
@@ -38,11 +44,7 @@ function matchesMedicine(eventMedicines: string[], filter: EventFilter): boolean
 	});
 }
 
-function matchesEffectiveness(
-	description: MigraineDescription,
-	eventMedicines: string[],
-	filter: EventFilter,
-): boolean {
+function matchesEffectiveness(description: MigraineDescription, filter: EventFilter): boolean {
 	if (!filter.effectiveness) return true;
 
 	const allowedMedicines = filter.medicine.map((m) => m.abbreviation.toLowerCase());
@@ -50,18 +52,15 @@ function matchesEffectiveness(
 		allowedMedicines.length > 0 && !allowedMedicines.includes(ANY_FILTER_TYPE.ANY);
 
 	if (filtersSpecificMedicine) {
-		return allowedMedicines.every((med) => {
-			const index = eventMedicines.indexOf(med);
-			if (index === -1) return false;
-			return description.effectiveness[index] === filter.effectiveness;
-		});
+		return allowedMedicines.every((med) => effectivenessFor(description, med) === filter.effectiveness);
 	}
 
+	const effects = Object.values(description.effectiveness);
 	if (filter.effectiveness === EFFECTIVENESS_TYPES.EFFECTIVE) {
-		return description.effectiveness.includes(EFFECTIVENESS_TYPES.EFFECTIVE);
+		return effects.includes(EFFECTIVENESS_TYPES.EFFECTIVE);
 	}
 	if (filter.effectiveness === EFFECTIVENESS_TYPES.INEFFECTIVE) {
-		return description.effectiveness.includes(EFFECTIVENESS_TYPES.INEFFECTIVE);
+		return effects.includes(EFFECTIVENESS_TYPES.INEFFECTIVE);
 	}
 
 	return true;
@@ -85,7 +84,7 @@ export function filterEvents(parsedEvent: MigraineEvent, filter: EventFilter) {
 		matchesIntensity(description, filter) &&
 		matchesSymptoms(description, filter) &&
 		matchesMedicine(eventMedicines, filter) &&
-		matchesEffectiveness(description, eventMedicines, filter) &&
+		matchesEffectiveness(description, filter) &&
 		matchesMidas(description, filter)
 	);
 }
