@@ -8,6 +8,9 @@ import Medicine from '@/features/calendar/components/molecules/forms/Medicine';
 import Midas from '@/features/calendar/components/molecules/forms/Midas';
 import MigrainePanelActions from '@/features/calendar/components/molecules/MigrainePanelActions';
 import Reveal from '@/shared/components/atoms/Reveal';
+import SubmitButton from '@/shared/components/atoms/SubmitButton';
+import { FEEDBACK_TYPES } from '@/shared/constants/button/feedback';
+import { BUTTON_TYPES } from '@/shared/constants/input/button';
 
 interface IMigrainePanel {
 	date: Date;
@@ -15,6 +18,7 @@ interface IMigrainePanel {
 	isOpen: boolean;
 	prefilled?: Entry | null;
 	disabled?: boolean;
+	canDelete?: boolean;
 }
 
 function MigrainePanel({
@@ -23,18 +27,22 @@ function MigrainePanel({
 	isOpen,
 	prefilled = null,
 	disabled = false,
+	canDelete = false,
 }: IMigrainePanel) {
 	const {
 		areInputsDisabled,
 		setAreInputsDisabled,
 		cacheFeedback,
 		saveFeedback,
+		deleteFeedback,
+		isConfirmingDelete,
 		isLoading,
 		form,
 		updateForm,
 		showMedicine,
 		submitNewEntry,
 		saveNewEntry,
+		requestDelete,
 	} = useMigrainePanel(date, onClose, disabled, prefilled);
 
 	const inputsDisabled = areInputsDisabled || isLoading;
@@ -80,14 +88,34 @@ function MigrainePanel({
 							disabled={inputsDisabled}
 						/>
 					</div>
-					<div className={areInputsDisabled ? 'invisible pointer-events-none' : undefined}>
-						<MigrainePanelActions
-							cacheFeedback={cacheFeedback}
-							saveFeedback={saveFeedback}
-							isLoading={isLoading}
-							saveNewEntry={saveNewEntry}
-							submitNewEntry={submitNewEntry}
-						/>
+					<div className='space-y-3 border-t border-white/[0.06] pt-5'>
+						{canDelete && (
+							<div className='flex flex-wrap items-center gap-3'>
+								<SubmitButton
+									type={BUTTON_TYPES.BUTTON}
+									label={isConfirmingDelete ? 'Confirm delete' : 'Delete'}
+									onClick={requestDelete}
+									variant='secondary'
+									loading={isLoading}
+									disabled={isLoading}
+									feedback={deleteFeedback}
+								/>
+								{deleteFeedback === FEEDBACK_TYPES.ERROR && (
+									<p className='form-error' role='alert'>
+										Could not delete this day.
+									</p>
+								)}
+							</div>
+						)}
+						<div className={areInputsDisabled ? 'invisible pointer-events-none' : undefined}>
+							<MigrainePanelActions
+								cacheFeedback={cacheFeedback}
+								saveFeedback={saveFeedback}
+								isLoading={isLoading}
+								saveNewEntry={saveNewEntry}
+								submitNewEntry={submitNewEntry}
+							/>
+						</div>
 					</div>
 				</div>
 			</div>

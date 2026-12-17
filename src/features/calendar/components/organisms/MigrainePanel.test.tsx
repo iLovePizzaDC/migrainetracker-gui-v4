@@ -68,6 +68,9 @@ const baseHookReturn = {
 	showMedicine: true,
 	submitNewEntry: vi.fn(),
 	saveNewEntry: vi.fn(),
+	deleteFeedback: null,
+	isConfirmingDelete: false,
+	requestDelete: vi.fn(),
 };
 
 describe('<MigrainePanel />', () => {
@@ -105,6 +108,27 @@ describe('<MigrainePanel />', () => {
 		render(<MigrainePanel date={mockDate} onClose={mockOnClose} isOpen />);
 
 		expect(screen.queryByTestId('medicine')).not.toBeInTheDocument();
+	});
+
+	it('keeps delete available while a saved day is read-only', async () => {
+		const requestDelete = vi.fn();
+		vi.mocked(useMigrainePanel).mockReturnValue({
+			...baseHookReturn,
+			areInputsDisabled: true,
+			requestDelete,
+		} as any);
+
+		render(<MigrainePanel date={mockDate} onClose={mockOnClose} isOpen canDelete />);
+
+		expect(screen.getByTestId('actions').parentElement).toHaveClass('invisible');
+		await user.click(screen.getByRole('button', { name: 'Delete' }));
+		expect(requestDelete).toHaveBeenCalledOnce();
+	});
+
+	it('does not offer delete for a day that is not saved', () => {
+		render(<MigrainePanel date={mockDate} onClose={mockOnClose} isOpen />);
+
+		expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeInTheDocument();
 	});
 
 	it('hides actions when areInputsDisabled is true', () => {

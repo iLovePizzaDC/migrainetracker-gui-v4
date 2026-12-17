@@ -34,6 +34,9 @@ vi.mock('@/shared/hooks/use-user', () => ({
 vi.mock('@/features/calendar/hooks/use-calendar', () => ({
 	useCalendar: vi.fn(),
 }));
+vi.mock('@/features/medicine-stock/hooks/use-medicine-stock', () => ({
+	useMedicineStock: () => ({ reloadStock: vi.fn() }),
+}));
 vi.mock('@/features/calendar/utils/event-highlight');
 vi.mock('@/features/calendar/components/molecules/forms/Durations', () => ({
 	default: () => <div>durations</div>,

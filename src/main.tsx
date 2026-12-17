@@ -1,5 +1,6 @@
 import App from '@/app/App.tsx';
 import '@/index.css';
+import { MedicineStockProvider } from '@/features/medicine-stock/hooks/medicine-stock-provider';
 import { UserProvider } from '@/shared/hooks/user-provider';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -23,7 +24,9 @@ createRoot(document.getElementById('root')!).render(
 		<Sentry.ErrorBoundary fallback={<p>Something went wrong... :(</p>}>
 			<BrowserRouter>
 				<UserProvider>
-					<App />
+					<MedicineStockProvider>
+						<App />
+					</MedicineStockProvider>
 				</UserProvider>
 			</BrowserRouter>
 		</Sentry.ErrorBoundary>

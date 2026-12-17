@@ -122,6 +122,7 @@ function Calendar() {
 					isOpen={!!isPanelOpen}
 					prefilled={entry}
 					disabled={!!entry && !isStoredEntryDisplaying}
+					canDelete={!!entry && !isStoredEntryDisplaying}
 				/>
 			</div>
 		</>

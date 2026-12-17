@@ -18,7 +18,7 @@ export default function MigrainePanelActions({
 	submitNewEntry,
 }: IMigrainePanelActions) {
 	return (
-		<div className='flex justify-end gap-3 border-t border-white/[0.06] pt-5'>
+		<div className='flex justify-end gap-3'>
 			<SubmitButton
 				type={BUTTON_TYPES.BUTTON}
 				label='Save'
