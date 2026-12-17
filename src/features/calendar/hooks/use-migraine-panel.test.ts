@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useCalendar } from '@/features/calendar/hooks/use-calendar';
-import { fetchNewEntry } from '@/shared/api/migraine.api';
+import { fetchDeleteMigraineEvent, fetchNewEntry } from '@/shared/api/migraine.api';
 import { formatDateToUs } from '@/shared/utils/date';
 import { getInitialFormState } from '@/features/calendar/utils/migraine-panel';
 import { FEEDBACK_TYPES } from '@/shared/constants/button/feedback';
@@ -11,10 +11,15 @@ import { useMigrainePanel } from '@/features/calendar/hooks/use-migraine-panel';
 import { INTENSITY_TYPES } from '@/shared/constants/event/event-details';
 import { ENTRY_STORAGE_KEY } from '@/features/calendar/constants/calendar';
 
+const reloadStock = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
+
 vi.mock('@/features/calendar/hooks/use-calendar');
 vi.mock('@/shared/api/migraine.api');
 vi.mock('@/shared/utils/date');
 vi.mock('@/features/calendar/utils/migraine-panel');
+vi.mock('@/features/medicine-stock/hooks/use-medicine-stock', () => ({
+	useMedicineStock: () => ({ reloadStock }),
+}));
 
 const emptyForm: Entry = {
 	durations: [],
@@ -183,6 +188,7 @@ describe('useMigrainePanel', () => {
 			);
 			expect(result.current.saveFeedback).toBe(FEEDBACK_TYPES.SUCCESS);
 			expect(refetchEvents).toHaveBeenCalledTimes(1);
+			expect(reloadStock).toHaveBeenCalledTimes(1);
 			expect(onClose).toHaveBeenCalledTimes(1);
 			expect(result.current.isLoading).toBe(false);
 		});
@@ -201,9 +207,61 @@ describe('useMigrainePanel', () => {
 
 			expect(result.current.saveFeedback).toBe(FEEDBACK_TYPES.ERROR);
 			expect(refetchEvents).not.toHaveBeenCalled();
+			expect(reloadStock).not.toHaveBeenCalled();
 			expect(onClose).not.toHaveBeenCalled();
 			expect(result.current.isLoading).toBe(false);
 			expect(consoleErrorSpy).toHaveBeenCalled();
+
+			consoleErrorSpy.mockRestore();
+		});
+	});
+
+	describe('requestDelete', () => {
+		it('deletes the saved day only after confirmation and reloads stock', async () => {
+			vi.mocked(fetchDeleteMigraineEvent).mockResolvedValue(undefined);
+
+			const { result } = renderHook(() =>
+				useMigrainePanel(testDate, onClose, true, prefilledEntry),
+			);
+
+			act(() => {
+				result.current.requestDelete();
+			});
+
+			expect(result.current.isConfirmingDelete).toBe(true);
+			expect(fetchDeleteMigraineEvent).not.toHaveBeenCalled();
+
+			await act(async () => {
+				result.current.requestDelete();
+			});
+
+			expect(fetchDeleteMigraineEvent).toHaveBeenCalledWith('07/27/2026');
+			expect(refetchEvents).toHaveBeenCalledTimes(1);
+			expect(reloadStock).toHaveBeenCalledTimes(1);
+			expect(onClose).toHaveBeenCalledTimes(1);
+		});
+
+		it('keeps the day open when delete fails', async () => {
+			const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+			vi.mocked(fetchDeleteMigraineEvent).mockRejectedValue(new Error('network error'));
+
+			const { result } = renderHook(() =>
+				useMigrainePanel(testDate, onClose, true, prefilledEntry),
+			);
+
+			act(() => {
+				result.current.requestDelete();
+			});
+
+			await act(async () => {
+				result.current.requestDelete();
+			});
+
+			expect(result.current.deleteFeedback).toBe(FEEDBACK_TYPES.ERROR);
+			expect(result.current.isConfirmingDelete).toBe(false);
+			expect(refetchEvents).not.toHaveBeenCalled();
+			expect(reloadStock).not.toHaveBeenCalled();
+			expect(onClose).not.toHaveBeenCalled();
 
 			consoleErrorSpy.mockRestore();
 		});

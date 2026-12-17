@@ -1,0 +1,111 @@
+import StockSection from '@/features/medicine-stock/components/organisms/StockSection';
+import type { MedicineStock } from '@/features/medicine-stock/types/stock';
+import { useMedicineStock } from '@/features/medicine-stock/hooks/use-medicine-stock';
+import { MEDICINE_TYPES } from '@/shared/constants/user/medicine';
+import { useUser } from '@/shared/hooks/use-user';
+import type { Medicine } from '@/shared/types/medicine';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const items: MedicineStock[] = [
+	{
+		id: 'stock-ibu',
+		medicineId: 'med-ibu',
+		name: 'Ibuprofen',
+		abbreviation: 'ibu',
+		quantity: 18,
+		lowStockAt: 8,
+	},
+	{
+		id: 'stock-suma',
+		medicineId: 'med-suma',
+		name: 'Sumatriptan',
+		abbreviation: 'suma',
+		quantity: 4,
+		lowStockAt: 6,
+	},
+	{
+		id: 'stock-mcp',
+		medicineId: 'med-mcp',
+		name: 'Metoclopramide',
+		abbreviation: 'mcp',
+		quantity: 0,
+		lowStockAt: 2,
+	},
+];
+
+const medicines: Medicine[] = [
+	...items.map((item) => ({
+		id: item.medicineId,
+		name: item.name,
+		abbreviation: item.abbreviation,
+		type: MEDICINE_TYPES.PAINKILLER,
+	})),
+	{
+		id: 'med-nara',
+		name: 'Naratriptan',
+		abbreviation: 'nara',
+		type: MEDICINE_TYPES.MIGRAINE_PAINKILLER,
+	},
+];
+
+const changeQuantity = vi.fn();
+const addItem = vi.fn().mockResolvedValue(undefined);
+
+vi.mock('@/features/medicine-stock/hooks/use-medicine-stock', () => ({
+	useMedicineStock: vi.fn(),
+}));
+vi.mock('@/shared/hooks/use-user', () => ({
+	useUser: vi.fn(),
+}));
+
+describe('<StockSection />', () => {
+	const user = userEvent.setup();
+
+	beforeEach(() => {
+		vi.clearAllMocks();
+		vi.mocked(useMedicineStock).mockReturnValue({
+			items,
+			isLoading: false,
+			changeQuantity,
+			addItem,
+			reloadStock: vi.fn(),
+		});
+		vi.mocked(useUser).mockReturnValue({ medicines } as ReturnType<typeof useUser>);
+	});
+
+	it('shows the stock at home and how much is left', () => {
+		render(<StockSection />);
+
+		expect(screen.getByRole('heading', { name: 'Ibuprofen' })).toBeInTheDocument();
+		expect(screen.getByText('18 doses')).toBeInTheDocument();
+		expect(screen.getByText('Running low')).toBeInTheDocument();
+		expect(screen.getByText('Out')).toBeInTheDocument();
+	});
+
+	it('asks the server for the next quantity', async () => {
+		render(<StockSection />);
+
+		await user.click(screen.getByRole('button', { name: 'Add one Sumatriptan' }));
+
+		expect(changeQuantity).toHaveBeenCalledWith('stock-suma', 1);
+
+		const removeMetoclopramide = screen.getByRole('button', { name: 'Remove one Metoclopramide' });
+		expect(removeMetoclopramide).toBeDisabled();
+	});
+
+	it('adds stock for a medicine that is not listed yet', async () => {
+		render(<StockSection />);
+
+		await user.clear(screen.getByLabelText('Doses at home'));
+		await user.type(screen.getByLabelText('Doses at home'), '9');
+		await user.click(screen.getByRole('button', { name: 'Add' }));
+
+		expect(addItem).toHaveBeenCalledWith({
+			medicineId: 'med-nara',
+			quantity: 9,
+			lowStockAt: 5,
+		});
+	});
+});
