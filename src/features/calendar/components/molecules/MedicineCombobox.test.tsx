@@ -1,3 +1,4 @@
+import { useMedicineStock } from '@/features/medicine-stock/hooks/use-medicine-stock';
 import { fetchUserMedicinesDelete } from '@/shared/api/medicine.api';
 import { MEDICINE_TYPES } from '@/shared/constants/user/medicine';
 import { useClickOutside } from '@/shared/hooks/use-click-outside';
@@ -26,6 +27,9 @@ const mockUserMedicines = [
 vi.mock('@/shared/hooks/use-user');
 vi.mock('@/shared/hooks/use-click-outside');
 vi.mock('@/shared/api/medicine.api');
+vi.mock('@/features/medicine-stock/hooks/use-medicine-stock', () => ({
+	useMedicineStock: vi.fn(),
+}));
 vi.mock('@/shared/components/atoms/inputs/Combobox', () => ({
 	default: vi.fn(({ selected, onChange, renderOptionActions, disabled }: any) => {
 		const firstOption = { label: `${mockMedLabel} 1`, value: `${mockMedValue}_1` };
@@ -86,6 +90,9 @@ describe('<MedicineCombobox />', () => {
 
 		vi.mocked(useClickOutside).mockImplementation(() => {});
 		vi.mocked(fetchUserMedicinesDelete).mockResolvedValue([]);
+		vi.mocked(useMedicineStock).mockReturnValue({
+			reloadStock: vi.fn().mockResolvedValue(undefined),
+		} as unknown as ReturnType<typeof useMedicineStock>);
 	});
 
 	it('renders pre-selected medicines', () => {
@@ -197,6 +204,10 @@ describe('<MedicineCombobox />', () => {
 			`${mockMedLabel} 1`,
 			`${mockMedValue}_1`,
 		);
+		await waitFor(() => {
+			expect(mockOnChange).toHaveBeenCalledWith([mockMedicines[1]]);
+		});
+		expect(vi.mocked(useMedicineStock)().reloadStock).toHaveBeenCalled();
 	});
 
 	it('handles delete error gracefully', async () => {
@@ -216,6 +227,8 @@ describe('<MedicineCombobox />', () => {
 		const mockUseUserResult = vi.mocked(useUser).mock.results[0].value;
 		expect(mockUseUserResult.removeMedicine).toHaveBeenCalledWith(`${mockMedValue}_1`);
 		expect(mockUseUserResult.addMedicine).toHaveBeenCalledWith(mockUserMedicines[0]);
+		expect(mockOnChange).not.toHaveBeenCalled();
+		expect(vi.mocked(useMedicineStock)().reloadStock).not.toHaveBeenCalled();
 	});
 
 	it('disables delete button while deleting', async () => {

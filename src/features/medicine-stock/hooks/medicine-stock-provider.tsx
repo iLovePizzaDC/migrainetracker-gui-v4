@@ -4,12 +4,14 @@ import type { MedicineStock, NewMedicineStock } from '@/features/medicine-stock/
 import { changeStockQuantity } from '@/features/medicine-stock/utils/stock';
 import {
 	fetchMedicineStock,
+	fetchMedicineStockDelete,
 	fetchMedicineStockPatch,
 	fetchMedicineStockPost,
 	type MedicineStockResponse,
 } from '@/shared/api/medicine-stock.api';
 import { useUser } from '@/shared/hooks/use-user';
 import { debounce, type Debounced } from '@/shared/utils/debounce';
+import axios from 'axios';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 const EMPTY_STOCKS: MedicineStockResponse[] = [];
@@ -141,11 +143,45 @@ export const MedicineStockProvider = ({ children }: { children: ReactNode }) => 
 		[applyStock, userId],
 	);
 
-	const items = useMemo(() => withMedicineLabels(stocks, medicines), [stocks, medicines]);
+	const removeItem = useCallback(
+		async (id: string) => {
+			if (!userId) return;
+
+			const current = stocksRef.current.find((item) => item.id === id);
+			if (!current) return;
+
+			saves.current.get(id)?.cancel();
+			saves.current.delete(id);
+			applyStock(
+				userId,
+				stocksRef.current.filter((item) => item.id !== id),
+			);
+
+			try {
+				await fetchMedicineStockDelete(id);
+			} catch (error) {
+				if (axios.isAxiosError(error) && error.response?.status === 404) return;
+
+				console.error('Failed to delete medicine stock:', error);
+				if (!stocksRef.current.some((item) => item.id === id)) {
+					applyStock(userId, [...stocksRef.current, current]);
+				}
+			}
+		},
+		[applyStock, userId],
+	);
+
+	const items = useMemo(() => {
+		const labeled = withMedicineLabels(stocks, medicines);
+		if (medicines === null || medicines.length === 0) return labeled;
+
+		const medicineIds = new Set(medicines.map((medicine) => medicine.id));
+		return labeled.filter((item) => medicineIds.has(item.medicineId));
+	}, [stocks, medicines]);
 
 	return (
 		<MedicineStockContext.Provider
-			value={{ items, isLoading, changeQuantity, addItem, reloadStock }}
+			value={{ items, isLoading, changeQuantity, addItem, removeItem, reloadStock }}
 		>
 			{children}
 		</MedicineStockContext.Provider>
