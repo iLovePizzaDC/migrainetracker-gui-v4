@@ -1,7 +1,7 @@
 import { useCalendar } from '@/features/calendar/hooks/use-calendar';
-import { useMedicineStock } from '@/features/medicine-stock/hooks/use-medicine-stock';
 import { fetchDeleteMigraineEvent, fetchNewEntry } from '@/shared/api/migraine.api';
 import { formatDateToUs } from '@/shared/utils/date';
+import { notifyStockChanged } from '@/shared/utils/stock-changed';
 import { FEEDBACK_TYPES, type FeedbackType } from '@/shared/constants/button/feedback';
 import type { Entry } from '@/features/calendar/types/calendar';
 import { useEffect, useRef, useState } from 'react';
@@ -15,7 +15,6 @@ export function useMigrainePanel(
 	prefilled?: Entry | null,
 ) {
 	const { refetchEvents } = useCalendar();
-	const { reloadStock } = useMedicineStock();
 
 	const [form, setForm] = useState<Entry>(() => getInitialFormState(prefilled));
 	const [areInputsDisabled, setAreInputsDisabled] = useState(disabled);
@@ -86,7 +85,7 @@ export function useMigrainePanel(
 			setSaveFeedback(FEEDBACK_TYPES.SUCCESS);
 
 			await refetchEvents();
-			await reloadStock();
+			await notifyStockChanged();
 
 			onClose();
 		} catch (err) {
@@ -104,7 +103,7 @@ export function useMigrainePanel(
 
 			await fetchDeleteMigraineEvent(formatDateToUs(date));
 			await refetchEvents();
-			await reloadStock();
+			await notifyStockChanged();
 
 			onClose();
 		} catch (err) {

@@ -1,12 +1,13 @@
 import { DEFAULT_LOW_STOCK_AT } from '@/features/medicine-stock/constants/stock';
 import type { NewMedicineStock } from '@/features/medicine-stock/types/stock';
+import { parseDoseCount } from '@/features/medicine-stock/utils/stock';
 import DropdownInput from '@/shared/components/atoms/inputs/DropdownInput';
 import TextInput from '@/shared/components/atoms/inputs/TextInput';
 import SubmitButton from '@/shared/components/atoms/SubmitButton';
 import { BUTTON_TYPES } from '@/shared/constants/input/button';
 import { INPUT_TYPES } from '@/shared/constants/input/input';
 import type { Medicine } from '@/shared/types/medicine';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 
 interface IAddStockForm {
 	medicines: Medicine[];
@@ -24,18 +25,11 @@ function AddStockForm({ medicines, onAdd, onCancel }: IAddStockForm) {
 		? medicineId
 		: (medicines[0]?.id ?? '');
 
-	if (selectedId !== medicineId) {
-		setMedicineId(selectedId);
-	}
-
-	const parsedQuantity = Number(quantity);
-	const canSave = useMemo(
-		() => selectedId.length > 0 && Number.isFinite(parsedQuantity) && parsedQuantity >= 0,
-		[selectedId, parsedQuantity],
-	);
+	const parsedQuantity = parseDoseCount(quantity);
+	const canSave = selectedId.length > 0 && parsedQuantity !== null;
 
 	const save = async () => {
-		if (!canSave || isSaving) return;
+		if (parsedQuantity === null || !canSave || isSaving) return;
 
 		try {
 			setIsSaving(true);

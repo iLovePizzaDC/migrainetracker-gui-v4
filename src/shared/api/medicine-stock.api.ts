@@ -1,5 +1,4 @@
 import { api } from '@/shared/api/api';
-import type { NewMedicineStock } from '@/features/medicine-stock/types/stock';
 
 export type MedicineStockResponse = {
 	id: string;
@@ -7,6 +6,8 @@ export type MedicineStockResponse = {
 	quantity: number;
 	lowStockAt: number;
 };
+
+export type NewMedicineStock = Omit<MedicineStockResponse, 'id'>;
 
 export const fetchMedicineStock = async (): Promise<MedicineStockResponse[]> => {
 	const response = await api.get('MedicineStock');
@@ -26,4 +27,8 @@ export const fetchMedicineStockPatch = async (
 ): Promise<MedicineStockResponse> => {
 	const response = await api.patch(`MedicineStock/${id}`, { quantity });
 	return response.data;
+};
+
+export const fetchMedicineStockDelete = async (id: string): Promise<void> => {
+	await api.delete(`MedicineStock/${id}`);
 };

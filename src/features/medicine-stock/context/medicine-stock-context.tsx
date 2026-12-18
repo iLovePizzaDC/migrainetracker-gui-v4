@@ -6,6 +6,7 @@ interface IMedicineStockContext {
 	isLoading: boolean;
 	changeQuantity: (id: string, delta: number) => void;
 	addItem: (draft: NewMedicineStock) => Promise<void>;
+	removeItem: (id: string) => Promise<void>;
 	reloadStock: () => Promise<void>;
 }
 
