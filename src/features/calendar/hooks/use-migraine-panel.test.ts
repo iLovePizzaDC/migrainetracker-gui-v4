@@ -11,14 +11,14 @@ import { useMigrainePanel } from '@/features/calendar/hooks/use-migraine-panel';
 import { INTENSITY_TYPES } from '@/shared/constants/event/event-details';
 import { ENTRY_STORAGE_KEY } from '@/features/calendar/constants/calendar';
 
-const reloadStock = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
+const notifyStockChanged = vi.hoisted(() => vi.fn().mockResolvedValue([]));
 
 vi.mock('@/features/calendar/hooks/use-calendar');
 vi.mock('@/shared/api/migraine.api');
 vi.mock('@/shared/utils/date');
 vi.mock('@/features/calendar/utils/migraine-panel');
-vi.mock('@/features/medicine-stock/hooks/use-medicine-stock', () => ({
-	useMedicineStock: () => ({ reloadStock }),
+vi.mock('@/shared/utils/stock-changed', () => ({
+	notifyStockChanged,
 }));
 
 const emptyForm: Entry = {
@@ -188,7 +188,7 @@ describe('useMigrainePanel', () => {
 			);
 			expect(result.current.saveFeedback).toBe(FEEDBACK_TYPES.SUCCESS);
 			expect(refetchEvents).toHaveBeenCalledTimes(1);
-			expect(reloadStock).toHaveBeenCalledTimes(1);
+			expect(notifyStockChanged).toHaveBeenCalledTimes(1);
 			expect(onClose).toHaveBeenCalledTimes(1);
 			expect(result.current.isLoading).toBe(false);
 		});
@@ -207,7 +207,7 @@ describe('useMigrainePanel', () => {
 
 			expect(result.current.saveFeedback).toBe(FEEDBACK_TYPES.ERROR);
 			expect(refetchEvents).not.toHaveBeenCalled();
-			expect(reloadStock).not.toHaveBeenCalled();
+			expect(notifyStockChanged).not.toHaveBeenCalled();
 			expect(onClose).not.toHaveBeenCalled();
 			expect(result.current.isLoading).toBe(false);
 			expect(consoleErrorSpy).toHaveBeenCalled();
@@ -237,7 +237,7 @@ describe('useMigrainePanel', () => {
 
 			expect(fetchDeleteMigraineEvent).toHaveBeenCalledWith('07/27/2026');
 			expect(refetchEvents).toHaveBeenCalledTimes(1);
-			expect(reloadStock).toHaveBeenCalledTimes(1);
+			expect(notifyStockChanged).toHaveBeenCalledTimes(1);
 			expect(onClose).toHaveBeenCalledTimes(1);
 		});
 
@@ -260,7 +260,7 @@ describe('useMigrainePanel', () => {
 			expect(result.current.deleteFeedback).toBe(FEEDBACK_TYPES.ERROR);
 			expect(result.current.isConfirmingDelete).toBe(false);
 			expect(refetchEvents).not.toHaveBeenCalled();
-			expect(reloadStock).not.toHaveBeenCalled();
+			expect(notifyStockChanged).not.toHaveBeenCalled();
 			expect(onClose).not.toHaveBeenCalled();
 
 			consoleErrorSpy.mockRestore();

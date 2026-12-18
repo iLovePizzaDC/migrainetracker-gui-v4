@@ -1,5 +1,10 @@
-import { stockLevel } from '@/features/medicine-stock/utils/stock';
+import { doseWord, parseDoseCount, stockLevel } from '@/features/medicine-stock/utils/stock';
 import type { MedicineStock } from '@/features/medicine-stock/types/stock';
+import Reveal from '@/shared/components/atoms/Reveal';
+import SubmitButton from '@/shared/components/atoms/SubmitButton';
+import TextInput from '@/shared/components/atoms/inputs/TextInput';
+import { BUTTON_TYPES } from '@/shared/constants/input/button';
+import { INPUT_TYPES } from '@/shared/constants/input/input';
 import { CheckBadgeIcon, MinusIcon, PlusIcon, TrashIcon } from '@heroicons/react/24/outline';
 import { useState } from 'react';
 
@@ -36,6 +41,8 @@ function StockCard({ item, onChangeQuantity, onRemove }: IStockCard) {
 	const level = stockLevel(item);
 	const [isConfirmingRemove, setIsConfirmingRemove] = useState(false);
 	const [isRemoving, setIsRemoving] = useState(false);
+	const [isRefilling, setIsRefilling] = useState(false);
+	const [refillAmount, setRefillAmount] = useState('');
 
 	const changeQuantity = (delta: number) => {
 		setIsConfirmingRemove(false);
@@ -52,7 +59,18 @@ function StockCard({ item, onChangeQuantity, onRemove }: IStockCard) {
 		void onRemove(item.id).finally(() => setIsRemoving(false));
 	};
 
-	const doseLabel = item.quantity === 1 ? 'dose' : 'doses';
+	const dosesToAdd = parseDoseCount(refillAmount);
+	const canRefill = dosesToAdd !== null && dosesToAdd > 0;
+
+	const refill = () => {
+		if (!canRefill) return;
+
+		changeQuantity(dosesToAdd);
+		setRefillAmount('');
+		setIsRefilling(false);
+	};
+
+	const doseLabel = doseWord(item.quantity);
 
 	return (
 		<article className='glass-panel card-padding flex min-w-0 flex-col gap-5'>
@@ -118,6 +136,50 @@ function StockCard({ item, onChangeQuantity, onRemove }: IStockCard) {
 				>
 					<PlusIcon />
 				</button>
+			</div>
+
+			<div className='border-t border-white/[0.06] pt-1'>
+				<button
+					type='button'
+					className='flex w-full items-center justify-between py-2'
+					aria-expanded={isRefilling}
+					aria-label={`Refill ${item.name}`}
+					onClick={() => {
+						setIsConfirmingRemove(false);
+						setIsRefilling((open) => !open);
+					}}
+				>
+					<span className='text-sm text-white/70'>Refill</span>
+					<PlusIcon
+						className={`h-4 w-4 shrink-0 text-white/50 icon-spin ${isRefilling ? 'icon-spin-open' : ''}`}
+					/>
+				</button>
+				<Reveal open={isRefilling}>
+					<form
+						className='grid gap-3 pb-1 pt-2'
+						inert={isRefilling ? undefined : true}
+						onSubmit={(event) => {
+							event.preventDefault();
+							refill();
+						}}
+					>
+						<TextInput
+							id={`refill-${item.id}`}
+							label={`Doses to add to ${item.name}`}
+							type={INPUT_TYPES.NUMBER}
+							value={refillAmount}
+							onChange={(event) => setRefillAmount(event.target.value)}
+							placeholder='12'
+						/>
+						<div className='flex justify-end'>
+							<SubmitButton
+								type={BUTTON_TYPES.SUBMIT}
+								label={`Add to ${item.name}`}
+								disabled={!canRefill}
+							/>
+						</div>
+					</form>
+				</Reveal>
 			</div>
 		</article>
 	);

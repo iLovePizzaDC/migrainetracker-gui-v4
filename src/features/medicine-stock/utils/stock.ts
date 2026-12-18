@@ -8,8 +8,27 @@ export function stockLevel(item: MedicineStock): StockLevel {
 	return 'ok';
 }
 
+export function doseWord(quantity: number): 'dose' | 'doses' {
+	return quantity === 1 ? 'dose' : 'doses';
+}
+
 export function formatStockQuantity(quantity: number): string {
-	return quantity === 1 ? '1 dose' : `${quantity} doses`;
+	return `${quantity} ${doseWord(quantity)}`;
+}
+
+export function parseDoseCount(value: string): number | null {
+	if (!/^\d+$/.test(value.trim())) return null;
+	return Number(value);
+}
+
+export function stockForListedMedicines<T extends { medicineId: string }>(
+	items: T[],
+	medicines: { id: string }[] | null,
+): T[] {
+	if (medicines === null || medicines.length === 0) return items;
+
+	const medicineIds = new Set(medicines.map((medicine) => medicine.id));
+	return items.filter((item) => medicineIds.has(item.medicineId));
 }
 
 export function changeStockQuantity<T extends { id: string; quantity: number }>(

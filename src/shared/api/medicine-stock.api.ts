@@ -1,5 +1,4 @@
 import { api } from '@/shared/api/api';
-import type { NewMedicineStock } from '@/features/medicine-stock/types/stock';
 
 export type MedicineStockResponse = {
 	id: string;
@@ -7,6 +6,8 @@ export type MedicineStockResponse = {
 	quantity: number;
 	lowStockAt: number;
 };
+
+export type NewMedicineStock = Omit<MedicineStockResponse, 'id'>;
 
 export const fetchMedicineStock = async (): Promise<MedicineStockResponse[]> => {
 	const response = await api.get('MedicineStock');

@@ -1,9 +1,9 @@
-import { useMedicineStock } from '@/features/medicine-stock/hooks/use-medicine-stock';
 import { fetchUserMedicinesDelete } from '@/shared/api/medicine.api';
 import Combobox from '@/shared/components/atoms/inputs/Combobox';
 import { BUTTON_TYPES } from '@/shared/constants/input/button';
 import { useClickOutside } from '@/shared/hooks/use-click-outside';
 import { useUser } from '@/shared/hooks/use-user';
+import { notifyStockChanged } from '@/shared/utils/stock-changed';
 import type { AppendMedicine } from '@/shared/types/calendar';
 import type { DropdownOption } from '@/shared/types/input';
 import { CheckBadgeIcon, TrashIcon } from '@heroicons/react/24/outline';
@@ -19,7 +19,6 @@ function MedicineCombobox({ medicines, onChange, disabled }: IMedicineCombobox) 
 	const comboboxRef = useRef<HTMLDivElement | null>(null);
 
 	const { medicines: userMedicines, addMedicine, removeMedicine } = useUser();
-	const { reloadStock } = useMedicineStock();
 
 	const [deletionConfirmedFor, setDeletionConfirmedFor] = useState<string | null>(null);
 	const [deletingMedicine, setDeletingMedicine] = useState<string | null>(null);
@@ -47,8 +46,7 @@ function MedicineCombobox({ medicines, onChange, disabled }: IMedicineCombobox) 
 
 			onChange(medicines.filter((item) => item.medicine.abbreviation !== abbreviation));
 			setDeletionConfirmedFor(null);
-
-			await reloadStock();
+			await notifyStockChanged();
 		} catch (error) {
 			console.error('Failed to delete medicine:', error);
 			if (medicineToRestore) {

@@ -2,7 +2,7 @@ import AddStockForm from '@/features/medicine-stock/components/molecules/AddStoc
 import StockCard from '@/features/medicine-stock/components/molecules/StockCard';
 import type { NewMedicineStock } from '@/features/medicine-stock/types/stock';
 import { useMedicineStock } from '@/features/medicine-stock/hooks/use-medicine-stock';
-import { stockLevel } from '@/features/medicine-stock/utils/stock';
+import { stockForListedMedicines, stockLevel } from '@/features/medicine-stock/utils/stock';
 import Reveal from '@/shared/components/atoms/Reveal';
 import Skeleton from '@/shared/components/atoms/Skeleton';
 import { useUser } from '@/shared/hooks/use-user';
@@ -14,10 +14,11 @@ function StockSection() {
 	const { medicines } = useUser();
 	const [isAdding, setIsAdding] = useState(false);
 
-	const stockedIds = new Set(items.map((item) => item.medicineId));
+	const listedItems = stockForListedMedicines(items, medicines);
+	const stockedIds = new Set(listedItems.map((item) => item.medicineId));
 	const availableMedicines = (medicines ?? []).filter((medicine) => !stockedIds.has(medicine.id));
-	const runningLow = items.filter((item) => stockLevel(item) === 'low').length;
-	const out = items.filter((item) => stockLevel(item) === 'out').length;
+	const runningLow = listedItems.filter((item) => stockLevel(item) === 'low').length;
+	const out = listedItems.filter((item) => stockLevel(item) === 'out').length;
 
 	const addStock = async (draft: NewMedicineStock) => {
 		await addItem(draft);
@@ -27,11 +28,11 @@ function StockSection() {
 	return (
 		<div className='grid gap-5'>
 			{isLoading && items.length === 0 && <Skeleton className='h-28 w-full' />}
-			{!isLoading && items.length > 0 && (
+			{!isLoading && listedItems.length > 0 && (
 				<dl className='grid grid-cols-3 gap-3'>
 					<div className='glass-panel-soft px-4 py-3'>
 						<dt className='text-xs text-white/45'>At home</dt>
-						<dd className='mt-1 text-lg font-medium tabular-nums text-white/90'>{items.length}</dd>
+						<dd className='mt-1 text-lg font-medium tabular-nums text-white/90'>{listedItems.length}</dd>
 					</div>
 					<div className='glass-panel-soft px-4 py-3'>
 						<dt className='text-xs text-white/45'>Running low</dt>
@@ -43,11 +44,11 @@ function StockSection() {
 					</div>
 				</dl>
 			)}
-			{!isLoading && items.length === 0 && (medicines?.length ?? 0) > 0 && (
+			{!isLoading && listedItems.length === 0 && (medicines?.length ?? 0) > 0 && (
 				<p className='text-sm text-white/55'>Nothing at home yet.</p>
 			)}
 			<ul className='grid gap-3 sm:grid-cols-2'>
-				{items.map((item) => (
+				{listedItems.map((item) => (
 					<li key={item.id} className='min-w-0'>
 						<StockCard item={item} onChangeQuantity={changeQuantity} onRemove={removeItem} />
 					</li>

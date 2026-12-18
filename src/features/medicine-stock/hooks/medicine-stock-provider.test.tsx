@@ -8,7 +8,8 @@ import {
 } from '@/shared/api/medicine-stock.api';
 import { MEDICINE_TYPES } from '@/shared/constants/user/medicine';
 import { useUser } from '@/shared/hooks/use-user';
-import { render, screen } from '@testing-library/react';
+import { notifyStockChanged } from '@/shared/utils/stock-changed';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import axios, { AxiosError } from 'axios';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -141,44 +142,23 @@ describe('MedicineStockProvider', () => {
 		expect(await screen.findByText('Sumatriptan 2')).toBeInTheDocument();
 	});
 
-	it('hides a stock row once that medicine leaves the list', async () => {
-		vi.mocked(fetchMedicineStock).mockResolvedValue([
-			{
-				id: 's1',
-				medicineId: 'med-ibu',
-				quantity: 18,
-				lowStockAt: 8,
-			},
-			{
-				id: 's2',
-				medicineId: 'med-suma',
-				quantity: 3,
-				lowStockAt: 1,
-			},
-		]);
-
-		const { rerender } = render(
+	it('reloads when stock changes outside this list', async () => {
+		render(
 			<MedicineStockProvider>
 				<StockProbe />
 			</MedicineStockProvider>,
 		);
 
 		expect(await screen.findByText('Ibuprofen 18')).toBeInTheDocument();
-		expect(screen.getByText('Sumatriptan 3')).toBeInTheDocument();
+		vi.mocked(fetchMedicineStock).mockResolvedValue([]);
 
-		vi.mocked(useUser).mockReturnValue({
-			user: { id: 'user-1' },
-			medicines: medicines.filter((medicine) => medicine.id !== 'med-ibu'),
-		} as ReturnType<typeof useUser>);
+		await act(async () => {
+			await notifyStockChanged();
+		});
 
-		rerender(
-			<MedicineStockProvider>
-				<StockProbe />
-			</MedicineStockProvider>,
-		);
-
-		expect(screen.queryByText('Ibuprofen 18')).not.toBeInTheDocument();
-		expect(screen.getByText('Sumatriptan 3')).toBeInTheDocument();
+		await waitFor(() => {
+			expect(screen.queryByText('Ibuprofen 18')).not.toBeInTheDocument();
+		});
 	});
 
 	it('deletes that stock row and leaves the medicine in the list', async () => {

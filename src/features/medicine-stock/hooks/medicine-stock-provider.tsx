@@ -11,6 +11,7 @@ import {
 } from '@/shared/api/medicine-stock.api';
 import { useUser } from '@/shared/hooks/use-user';
 import { debounce, type Debounced } from '@/shared/utils/debounce';
+import { subscribeStockChanged } from '@/shared/utils/stock-changed';
 import axios from 'axios';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
@@ -74,6 +75,10 @@ export const MedicineStockProvider = ({ children }: { children: ReactNode }) => 
 	useEffect(() => {
 		reloadStockRef.current = reloadStock;
 	}, [reloadStock]);
+
+	useEffect(() => {
+		return subscribeStockChanged(() => reloadStockRef.current());
+	}, []);
 
 	useEffect(() => {
 		if (!userId) {
@@ -171,13 +176,7 @@ export const MedicineStockProvider = ({ children }: { children: ReactNode }) => 
 		[applyStock, userId],
 	);
 
-	const items = useMemo(() => {
-		const labeled = withMedicineLabels(stocks, medicines);
-		if (medicines === null || medicines.length === 0) return labeled;
-
-		const medicineIds = new Set(medicines.map((medicine) => medicine.id));
-		return labeled.filter((item) => medicineIds.has(item.medicineId));
-	}, [stocks, medicines]);
+	const items = useMemo(() => withMedicineLabels(stocks, medicines), [stocks, medicines]);
 
 	return (
 		<MedicineStockContext.Provider

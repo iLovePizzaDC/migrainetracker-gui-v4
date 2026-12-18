@@ -137,4 +137,25 @@ describe('<StockSection />', () => {
 
 		expect(removeItem).toHaveBeenCalledWith('stock-ibu');
 	});
+
+	it('adds a whole pack in one step', async () => {
+		render(<StockSection />);
+
+		await user.click(screen.getByRole('button', { name: 'Refill Ibuprofen' }));
+		await user.type(screen.getByLabelText('Doses to add to Ibuprofen'), '12');
+		await user.click(screen.getByRole('button', { name: 'Add to Ibuprofen' }));
+
+		expect(changeQuantity).toHaveBeenCalledWith('stock-ibu', 12);
+	});
+
+	it('hides stock whose medicine left the list', () => {
+		vi.mocked(useUser).mockReturnValue({
+			medicines: medicines.filter((medicine) => medicine.id !== 'med-ibu'),
+		} as ReturnType<typeof useUser>);
+
+		render(<StockSection />);
+
+		expect(screen.queryByRole('heading', { name: 'Ibuprofen' })).not.toBeInTheDocument();
+		expect(screen.getByRole('heading', { name: 'Sumatriptan' })).toBeInTheDocument();
+	});
 });
