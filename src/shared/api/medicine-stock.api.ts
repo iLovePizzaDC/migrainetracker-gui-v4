@@ -27,3 +27,7 @@ export const fetchMedicineStockPatch = async (
 	const response = await api.patch(`MedicineStock/${id}`, { quantity });
 	return response.data;
 };
+
+export const fetchMedicineStockDelete = async (id: string): Promise<void> => {
+	await api.delete(`MedicineStock/${id}`);
+};

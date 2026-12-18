@@ -1,3 +1,4 @@
+import { useMedicineStock } from '@/features/medicine-stock/hooks/use-medicine-stock';
 import { fetchUserMedicinesDelete } from '@/shared/api/medicine.api';
 import Combobox from '@/shared/components/atoms/inputs/Combobox';
 import { BUTTON_TYPES } from '@/shared/constants/input/button';
@@ -18,6 +19,7 @@ function MedicineCombobox({ medicines, onChange, disabled }: IMedicineCombobox) 
 	const comboboxRef = useRef<HTMLDivElement | null>(null);
 
 	const { medicines: userMedicines, addMedicine, removeMedicine } = useUser();
+	const { reloadStock } = useMedicineStock();
 
 	const [deletionConfirmedFor, setDeletionConfirmedFor] = useState<string | null>(null);
 	const [deletingMedicine, setDeletingMedicine] = useState<string | null>(null);
@@ -41,10 +43,12 @@ function MedicineCombobox({ medicines, onChange, disabled }: IMedicineCombobox) 
 			setDeletingMedicine(abbreviation);
 
 			removeMedicine(abbreviation);
-
 			await fetchUserMedicinesDelete(name, abbreviation);
 
+			onChange(medicines.filter((item) => item.medicine.abbreviation !== abbreviation));
 			setDeletionConfirmedFor(null);
+
+			await reloadStock();
 		} catch (error) {
 			console.error('Failed to delete medicine:', error);
 			if (medicineToRestore) {

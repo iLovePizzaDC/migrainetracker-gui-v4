@@ -52,6 +52,7 @@ const medicines: Medicine[] = [
 
 const changeQuantity = vi.fn();
 const addItem = vi.fn().mockResolvedValue(undefined);
+const removeItem = vi.fn().mockResolvedValue(undefined);
 
 vi.mock('@/features/medicine-stock/hooks/use-medicine-stock', () => ({
 	useMedicineStock: vi.fn(),
@@ -70,6 +71,7 @@ describe('<StockSection />', () => {
 			isLoading: false,
 			changeQuantity,
 			addItem,
+			removeItem,
 			reloadStock: vi.fn(),
 		});
 		vi.mocked(useUser).mockReturnValue({ medicines } as ReturnType<typeof useUser>);
@@ -120,5 +122,17 @@ describe('<StockSection />', () => {
 
 		expect(screen.queryByLabelText('Doses at home')).not.toBeInTheDocument();
 		expect(screen.getByRole('button', { name: 'Add what you have at home' })).toBeInTheDocument();
+	});
+
+	it('removes a stock row only after confirmation', async () => {
+		render(<StockSection />);
+
+		await user.click(screen.getByRole('button', { name: 'Remove Ibuprofen from stock' }));
+
+		expect(removeItem).not.toHaveBeenCalled();
+
+		await user.click(screen.getByRole('button', { name: 'Confirm remove Ibuprofen from stock' }));
+
+		expect(removeItem).toHaveBeenCalledWith('stock-ibu');
 	});
 });

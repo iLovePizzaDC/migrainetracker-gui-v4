@@ -9,7 +9,7 @@ import { useUser } from '@/shared/hooks/use-user';
 import { useState } from 'react';
 
 function StockSection() {
-	const { items, isLoading, changeQuantity, addItem } = useMedicineStock();
+	const { items, isLoading, changeQuantity, addItem, removeItem } = useMedicineStock();
 	const { medicines } = useUser();
 	const [isAdding, setIsAdding] = useState(false);
 
@@ -30,7 +30,7 @@ function StockSection() {
 			<ul className='grid gap-4 sm:grid-cols-2'>
 				{items.map((item) => (
 					<li key={item.id} className='min-w-0'>
-						<StockCard item={item} onChangeQuantity={changeQuantity} />
+						<StockCard item={item} onChangeQuantity={changeQuantity} onRemove={removeItem} />
 					</li>
 				))}
 			</ul>

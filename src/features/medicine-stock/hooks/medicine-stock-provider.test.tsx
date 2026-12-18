@@ -2,6 +2,7 @@ import { MedicineStockProvider } from '@/features/medicine-stock/hooks/medicine-
 import { useMedicineStock } from '@/features/medicine-stock/hooks/use-medicine-stock';
 import {
 	fetchMedicineStock,
+	fetchMedicineStockDelete,
 	fetchMedicineStockPatch,
 	fetchMedicineStockPost,
 } from '@/shared/api/medicine-stock.api';
@@ -9,6 +10,7 @@ import { MEDICINE_TYPES } from '@/shared/constants/user/medicine';
 import { useUser } from '@/shared/hooks/use-user';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import axios, { AxiosError } from 'axios';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('@/shared/api/medicine-stock.api');
@@ -32,7 +34,7 @@ const medicines = [
 ];
 
 function StockProbe() {
-	const { items, changeQuantity, addItem } = useMedicineStock();
+	const { items, changeQuantity, addItem, removeItem } = useMedicineStock();
 
 	return (
 		<div>
@@ -53,6 +55,7 @@ function StockProbe() {
 			>
 				Create
 			</button>
+			<button onClick={() => removeItem('s1')}>Remove stock</button>
 		</div>
 	);
 }
@@ -136,5 +139,118 @@ describe('MedicineStockProvider', () => {
 			lowStockAt: 5,
 		});
 		expect(await screen.findByText('Sumatriptan 2')).toBeInTheDocument();
+	});
+
+	it('hides a stock row once that medicine leaves the list', async () => {
+		vi.mocked(fetchMedicineStock).mockResolvedValue([
+			{
+				id: 's1',
+				medicineId: 'med-ibu',
+				quantity: 18,
+				lowStockAt: 8,
+			},
+			{
+				id: 's2',
+				medicineId: 'med-suma',
+				quantity: 3,
+				lowStockAt: 1,
+			},
+		]);
+
+		const { rerender } = render(
+			<MedicineStockProvider>
+				<StockProbe />
+			</MedicineStockProvider>,
+		);
+
+		expect(await screen.findByText('Ibuprofen 18')).toBeInTheDocument();
+		expect(screen.getByText('Sumatriptan 3')).toBeInTheDocument();
+
+		vi.mocked(useUser).mockReturnValue({
+			user: { id: 'user-1' },
+			medicines: medicines.filter((medicine) => medicine.id !== 'med-ibu'),
+		} as ReturnType<typeof useUser>);
+
+		rerender(
+			<MedicineStockProvider>
+				<StockProbe />
+			</MedicineStockProvider>,
+		);
+
+		expect(screen.queryByText('Ibuprofen 18')).not.toBeInTheDocument();
+		expect(screen.getByText('Sumatriptan 3')).toBeInTheDocument();
+	});
+
+	it('deletes that stock row and leaves the medicine in the list', async () => {
+		vi.mocked(fetchMedicineStockDelete).mockResolvedValue(undefined);
+
+		render(
+			<MedicineStockProvider>
+				<StockProbe />
+			</MedicineStockProvider>,
+		);
+
+		expect(await screen.findByText('Ibuprofen 18')).toBeInTheDocument();
+		await user.click(screen.getByRole('button', { name: 'Remove stock' }));
+
+		expect(fetchMedicineStockDelete).toHaveBeenCalledWith('s1');
+		expect(screen.queryByText('Ibuprofen 18')).not.toBeInTheDocument();
+	});
+
+	it('keeps the row gone when the stock is already missing', async () => {
+		vi.mocked(fetchMedicineStockDelete).mockRejectedValue(
+			new AxiosError('missing', '404', undefined, undefined, {
+				status: 404,
+				statusText: 'Not Found',
+				headers: {},
+				config: { headers: new axios.AxiosHeaders() },
+				data: '',
+			}),
+		);
+
+		render(
+			<MedicineStockProvider>
+				<StockProbe />
+			</MedicineStockProvider>,
+		);
+
+		expect(await screen.findByText('Ibuprofen 18')).toBeInTheDocument();
+		await user.click(screen.getByRole('button', { name: 'Remove stock' }));
+
+		expect(screen.queryByText('Ibuprofen 18')).not.toBeInTheDocument();
+	});
+
+	it('puts the row back when deleting fails', async () => {
+		vi.mocked(fetchMedicineStockDelete).mockRejectedValue(new Error('offline'));
+
+		render(
+			<MedicineStockProvider>
+				<StockProbe />
+			</MedicineStockProvider>,
+		);
+
+		expect(await screen.findByText('Ibuprofen 18')).toBeInTheDocument();
+		await user.click(screen.getByRole('button', { name: 'Remove stock' }));
+
+		expect(screen.getByText('Ibuprofen 18')).toBeInTheDocument();
+	});
+
+	it('cancels a pending quantity save when the row is deleted', async () => {
+		vi.mocked(fetchMedicineStockDelete).mockResolvedValue(undefined);
+
+		render(
+			<MedicineStockProvider>
+				<StockProbe />
+			</MedicineStockProvider>,
+		);
+
+		expect(await screen.findByText('Ibuprofen 18')).toBeInTheDocument();
+		await user.click(screen.getByRole('button', { name: 'Plus' }));
+		await user.click(screen.getByRole('button', { name: 'Remove stock' }));
+
+		await new Promise((resolve) => setTimeout(resolve, 500));
+
+		expect(fetchMedicineStockPatch).not.toHaveBeenCalled();
+		expect(fetchMedicineStockDelete).toHaveBeenCalledWith('s1');
 	});
 });
