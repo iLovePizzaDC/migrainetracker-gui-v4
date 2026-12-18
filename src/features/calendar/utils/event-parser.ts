@@ -1,6 +1,5 @@
 import type { Entry, StoredEntry } from '@/features/calendar/types/calendar';
 import type {
-	DescriptionEffectiveness,
 	MigraineDescription,
 	MigraineEvent,
 	ProphylaxisDescription,
@@ -43,21 +42,9 @@ const normalizeMigraineDescription = (raw: unknown): MigraineDescription | null 
 	const duration = description.duration.map(normalizeDurationRange);
 	if (duration.some((range) => range === null)) return null;
 
-	let effectiveness: DescriptionEffectiveness[] = [];
-	if (typeof description.effectiveness === 'string') {
-		effectiveness = description.effectiveness.split(',') as DescriptionEffectiveness[];
-	} else if (Array.isArray(description.effectiveness)) {
-		effectiveness = description.effectiveness as DescriptionEffectiveness[];
-	}
-
-	let symptoms: MigraineDescription['symptoms'] = [];
-	if (typeof description.symptoms === 'string') {
-		symptoms = description.symptoms
-			.split(',')
-			.map((symptom: string) => symptom.trim()) as MigraineDescription['symptoms'];
-	} else if (Array.isArray(description.symptoms)) {
-		symptoms = description.symptoms as MigraineDescription['symptoms'];
-	}
+	const symptoms = Array.isArray(description.symptoms)
+		? (description.symptoms as MigraineDescription['symptoms'])
+		: [];
 
 	const midas =
 		description.midas && typeof description.midas === 'object'
@@ -67,12 +54,14 @@ const normalizeMigraineDescription = (raw: unknown): MigraineDescription | null 
 				} as MigraineDescription['midas'])
 			: EMPTY_MIDAS;
 
+	const medicine = normalizeMedicineCounts(description.medicine);
+
 	return {
 		duration: duration as { start: number; end: number }[],
 		intensity: description.intensity as MigraineDescription['intensity'],
 		symptoms,
-		medicine: typeof description.medicine === 'string' ? description.medicine : '',
-		effectiveness,
+		medicine,
+		effectiveness: normalizeEffectivenessCounts(description.effectiveness, medicine),
 		midas,
 	};
 };
@@ -81,10 +70,7 @@ export const parseMigraineEventDescription = (
 	event: RawEventResponse,
 ): MigraineDescription | null => {
 	try {
-		const description =
-			typeof event.description === 'string' ? JSON.parse(event.description) : event.description;
-
-		return normalizeMigraineDescription(description);
+		return normalizeMigraineDescription(event.description);
 	} catch {
 		return null;
 	}
@@ -93,36 +79,77 @@ export const parseMigraineEventDescription = (
 export const parseProphylaxisEventDescription = (
 	event: RawEventResponse,
 ): ProphylaxisDescription | null => {
-	try {
-		return typeof event.description === 'string'
-			? JSON.parse(event.description)
-			: event.description;
-	} catch {
+	const description = event.description;
+	if (!description || typeof description !== 'object' || !('medication' in description))
 		return null;
+	if (typeof description.medication !== 'string' || typeof description.dose !== 'string')
+		return null;
+	return { medication: description.medication, dose: description.dose };
+};
+
+const normalizeMedicineCounts = (value: unknown): Record<string, number> => {
+	if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+
+	const medicine: Record<string, number> = {};
+	for (const [abbreviation, amount] of Object.entries(value)) {
+		const key = abbreviation.trim();
+		const count = toFiniteNumber(amount);
+		if (!key || count === null || count <= 0) continue;
+		medicine[key] = count;
 	}
+	return medicine;
 };
 
-export const parseMedicineData = (medicine: string, effectiveness: DescriptionEffectiveness[]) => {
-	const medicineArray = medicine.split(',').filter((med) => med.trim() !== '');
-	const medicineData = medicineArray.reduce<
-		Record<string, { taken: number; effectiveness: number }>
-	>((acc, med, index) => {
-		if (!acc[med]) {
-			acc[med] = { taken: 0, effectiveness: 0 };
-		}
-		acc[med].taken += 1;
-		if (effectiveness[index] === 'yes') {
-			acc[med].effectiveness += 1;
-		}
-		return acc;
-	}, {});
+const takenFor = (medicine: Record<string, number>, abbreviation: string) => {
+	const direct = medicine[abbreviation];
+	if (direct) return direct;
 
-	return Object.entries(medicineData).map(([med, data]) => ({
-		medicine: { abbreviation: med, label: med.toUpperCase() },
-		taken: data.taken,
-		effectiveness: data.effectiveness,
+	const key = Object.keys(medicine).find(
+		(name) => name.toLowerCase() === abbreviation.toLowerCase(),
+	);
+	return key ? medicine[key] : 0;
+};
+
+const clampCount = (count: number, taken: number) =>
+	Math.max(0, Math.min(Math.trunc(count), taken));
+
+const normalizeEffectivenessCounts = (
+	value: unknown,
+	medicine: Record<string, number>,
+): Record<string, number> => {
+	if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+
+	const effectiveness: Record<string, number> = {};
+	for (const [abbreviation, effect] of Object.entries(value)) {
+		const key = abbreviation.trim();
+		const count = typeof effect === 'number' && Number.isFinite(effect) ? effect : null;
+		if (!key || count === null) continue;
+		const taken = takenFor(medicine, key);
+		effectiveness[key] = taken > 0 ? clampCount(count, taken) : Math.max(0, Math.trunc(count));
+	}
+	return effectiveness;
+};
+
+const effectFor = (effectiveness: Record<string, number>, abbreviation: string) => {
+	if (Object.prototype.hasOwnProperty.call(effectiveness, abbreviation)) {
+		return effectiveness[abbreviation];
+	}
+
+	const key = Object.keys(effectiveness).find(
+		(name) => name.toLowerCase() === abbreviation.toLowerCase(),
+	);
+	return key ? effectiveness[key] : undefined;
+};
+
+export const parseMedicineData = (
+	medicine: Record<string, number>,
+	effectiveness: Record<string, number>,
+) =>
+	Object.entries(medicine).map(([abbreviation, taken]) => ({
+		medicine: { abbreviation, label: abbreviation.toUpperCase() },
+		taken,
+		effectiveness: clampCount(effectFor(effectiveness, abbreviation) ?? 0, taken),
 	}));
-};
 
 export const createEntry = (event: MigraineEvent): Entry => ({
 	durations: event.description.duration.map(({ start, end }, index: number) => ({

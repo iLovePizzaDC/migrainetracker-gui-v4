@@ -1,27 +1,30 @@
 import type { AppendMedicine } from '@/shared/types/calendar';
 
-export const formatMedicine = (medicine: AppendMedicine[]) => {
-	const abbreviations = medicine.flatMap((item) => {
-		return new Array(item.taken).fill(item.medicine.abbreviation);
-	});
-
-	return abbreviations.join(',');
+export type TakenMedicines = {
+	medicine: Record<string, number>;
+	effectiveness: Record<string, number>;
 };
 
-export const formatEffectiveness = (medicine: AppendMedicine[]) => {
-	let effectivenessString: string = '';
+const clampCount = (count: number, taken: number) =>
+	Math.max(0, Math.min(Math.trunc(count), taken));
 
-	medicine.map(({ taken, effectiveness }) => {
-		const clampedEffectiveness = Math.max(0, Math.min(effectiveness, taken));
+export const formatTakenMedicines = (medicines: AppendMedicine[]): TakenMedicines => {
+	const medicine: Record<string, number> = {};
+	const effectiveness: Record<string, number> = {};
 
-		for (let i = 0; i < taken - clampedEffectiveness; i++) {
-			effectivenessString += 'no,';
-		}
+	for (const item of medicines) {
+		const abbreviation = item.medicine.abbreviation.trim();
+		const taken = Math.trunc(item.taken);
+		if (!abbreviation || taken <= 0) continue;
 
-		for (let i = 0; i < clampedEffectiveness; i++) {
-			effectivenessString += 'yes,';
-		}
-	});
+		medicine[abbreviation] = (medicine[abbreviation] ?? 0) + taken;
+		effectiveness[abbreviation] =
+			(effectiveness[abbreviation] ?? 0) + clampCount(item.effectiveness, taken);
+	}
 
-	return effectivenessString.slice(0, -1);
+	for (const [abbreviation, taken] of Object.entries(medicine)) {
+		effectiveness[abbreviation] = clampCount(effectiveness[abbreviation] ?? 0, taken);
+	}
+
+	return { medicine, effectiveness };
 };

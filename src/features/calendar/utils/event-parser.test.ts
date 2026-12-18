@@ -29,8 +29,8 @@ const makeEvent = (overrides: Partial<MigraineEvent['description']> = {}): Migra
 		duration: [{ start: 10, end: 15 }],
 		intensity: INTENSITY_TYPES.HIGH,
 		symptoms: [SYMPTOM_TYPES.NOISE],
-		medicine: 'med_a,med_b',
-		effectiveness: ['yes', 'no'],
+		medicine: { med_a: 1, med_b: 1 },
+		effectiveness: { med_a: 1, med_b: 0 },
 		midas: {
 			workMissed: true,
 			workImpaired: false,
@@ -58,8 +58,8 @@ describe('parseMigraineEventDescription', () => {
 			duration: validDuration,
 			intensity: INTENSITY_TYPES.HIGH,
 			symptoms: [SYMPTOM_TYPES.NOISE],
-			medicine: '',
-			effectiveness: [],
+			medicine: {},
+			effectiveness: {},
 		});
 		expect(result?.midas).toEqual({
 			workMissed: false,
@@ -70,39 +70,53 @@ describe('parseMigraineEventDescription', () => {
 		});
 	});
 
-	it('parses a JSON string description', () => {
+	it('reads the canonical description object from the API', () => {
 		const result = parseMigraineEventDescription({
-			description: JSON.stringify({
+			description: {
+				duration: [{ start: '10', end: '17' }],
+				intensity: 'high',
+				symptoms: ['noi', 'lig'],
+				medicine: { st: 3, suma: 1 },
+				effectiveness: { st: 1, suma: 0 },
+				midas: { workMissed: false },
+			},
+		} as any);
+
+		expect(result?.duration).toEqual([{ start: 10, end: 17 }]);
+		expect(result?.medicine).toEqual({ st: 3, suma: 1 });
+		expect(result?.effectiveness).toEqual({ st: 1, suma: 0 });
+		expect(result?.symptoms).toEqual(['noi', 'lig']);
+		expect(result?.midas.workMissed).toBe(false);
+	});
+
+	it('keeps one effective dose when two were taken', () => {
+		const result = parseMigraineEventDescription({
+			description: {
 				duration: validDuration,
-				intensity: INTENSITY_TYPES.LOW,
-			}),
+				medicine: { st: 2 },
+				effectiveness: { st: 1 },
+			},
 		} as any);
 
-		expect(result).toMatchObject({ duration: validDuration, intensity: INTENSITY_TYPES.LOW });
+		expect(parseMedicineData(result!.medicine, result!.effectiveness)).toEqual([
+			{
+				medicine: { abbreviation: 'st', label: 'ST' },
+				taken: 2,
+				effectiveness: 1,
+			},
+		]);
 	});
 
-	it('splits effectiveness string into array', () => {
+	it('ignores a non-numeric effectiveness label', () => {
 		const result = parseMigraineEventDescription({
-			description: { duration: validDuration, effectiveness: 'yes,no,yes' },
+			description: {
+				duration: validDuration,
+				medicine: { st: 2 },
+				effectiveness: { st: 'yes' },
+			},
 		} as any);
 
-		expect(result?.effectiveness).toEqual(['yes', 'no', 'yes']);
-	});
-
-	it('leaves effectiveness array unchanged', () => {
-		const result = parseMigraineEventDescription({
-			description: { duration: validDuration, effectiveness: ['yes', 'no'] },
-		} as any);
-
-		expect(result?.effectiveness).toEqual(['yes', 'no']);
-	});
-
-	it('splits symptoms string into trimmed array', () => {
-		const result = parseMigraineEventDescription({
-			description: { duration: validDuration, symptoms: 'noi, lig , sme' },
-		} as any);
-
-		expect(result?.symptoms).toEqual(['noi', 'lig', 'sme']);
+		expect(result?.effectiveness).toEqual({});
 	});
 
 	it('leaves symptoms array unchanged', () => {
@@ -113,7 +127,7 @@ describe('parseMigraineEventDescription', () => {
 		expect(result?.symptoms).toEqual([SYMPTOM_TYPES.NOISE]);
 	});
 
-	it('returns null when description is invalid JSON', () => {
+	it('returns null when description is not an object', () => {
 		const result = parseMigraineEventDescription({
 			description: '{ invalid json',
 		} as any);
@@ -167,25 +181,25 @@ describe('parseMigraineEventDescription', () => {
 });
 
 describe('parseProphylaxisEventDescription', () => {
-	it('parses a valid object description', () => {
+	it('reads a medication and dose object', () => {
+		const result = parseProphylaxisEventDescription({
+			description: { medication: 'Aimovig', dose: '70mg' },
+		} as any);
+
+		expect(result).toEqual({ medication: 'Aimovig', dose: '70mg' });
+	});
+
+	it('returns null when description is still calendar text', () => {
+		const result = parseProphylaxisEventDescription({
+			description: '{"medication":"Aimovig","dose":"70mg"}',
+		} as any);
+
+		expect(result).toBeNull();
+	});
+
+	it('returns null when medication is missing', () => {
 		const result = parseProphylaxisEventDescription({
 			description: { summary: 'Botox' },
-		} as any);
-
-		expect(result).toEqual({ summary: 'Botox' });
-	});
-
-	it('parses a JSON string description', () => {
-		const result = parseProphylaxisEventDescription({
-			description: JSON.stringify({ summary: 'Botox' }),
-		} as any);
-
-		expect(result).toEqual({ summary: 'Botox' });
-	});
-
-	it('returns null when description is invalid JSON', () => {
-		const result = parseProphylaxisEventDescription({
-			description: '{ invalid json',
 		} as any);
 
 		expect(result).toBeNull();
@@ -196,60 +210,45 @@ describe('parseProphylaxisEventDescription', () => {
 
 		expect(result).toBeNull();
 	});
-
-	it('does not perform migraine-specific transformations', () => {
-		const result = parseProphylaxisEventDescription({
-			description: { effectiveness: 'yes,no', symptoms: 'noise, light' },
-		} as any);
-
-		expect(result).toEqual({ effectiveness: 'yes,no', symptoms: 'noise, light' });
-	});
 });
 
 describe('parseMedicineData', () => {
 	it('maps a single medicine entry correctly', () => {
-		const result = parseMedicineData('med_a', ['yes']);
+		const result = parseMedicineData({ med_a: 1 }, { med_a: 1 });
 
-		expect(result).toHaveLength(1);
-		expect(result[0]).toEqual({
-			medicine: { abbreviation: 'med_a', label: 'MED_A' },
-			taken: 1,
-			effectiveness: 1,
-		});
+		expect(result).toEqual([
+			{
+				medicine: { abbreviation: 'med_a', label: 'MED_A' },
+				taken: 1,
+				effectiveness: 1,
+			},
+		]);
 	});
 
-	it('counts taken correctly for repeated medicine', () => {
-		const result = parseMedicineData('med_a,med_a', ['yes', 'no']);
+	it('keeps a partial effectiveness count', () => {
+		const result = parseMedicineData({ med_a: 2 }, { med_a: 1 });
 
-		expect(result).toHaveLength(1);
 		expect(result[0].taken).toBe(2);
 		expect(result[0].effectiveness).toBe(1);
 	});
 
 	it('handles multiple distinct medicines', () => {
-		const result = parseMedicineData('med_a,med_b', ['yes', 'no']);
+		const result = parseMedicineData({ med_a: 1, med_b: 1 }, { med_a: 1, med_b: 0 });
 
 		expect(result).toHaveLength(2);
 		expect(result.find((m) => m.medicine.abbreviation === 'med_a')?.effectiveness).toBe(1);
 		expect(result.find((m) => m.medicine.abbreviation === 'med_b')?.effectiveness).toBe(0);
 	});
 
-	it('ignores empty entries from trailing commas', () => {
-		const result = parseMedicineData('med_a,', ['yes']);
-
-		expect(result).toHaveLength(1);
-	});
-
-	it('returns empty array for empty medicine string', () => {
-		const result = parseMedicineData('', []);
-
-		expect(result).toEqual([]);
+	it('returns an empty list when nothing was taken', () => {
+		expect(parseMedicineData({}, {})).toEqual([]);
 	});
 
 	it('sets label to uppercase abbreviation', () => {
-		const result = parseMedicineData('ibu', []);
+		const result = parseMedicineData({ ibu: 1 }, {});
 
 		expect(result[0].medicine.label).toBe('IBU');
+		expect(result[0].effectiveness).toBe(0);
 	});
 });
 

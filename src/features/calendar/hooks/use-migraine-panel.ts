@@ -4,7 +4,7 @@ import { fetchDeleteMigraineEvent, fetchNewEntry } from '@/shared/api/migraine.a
 import { formatDateToUs } from '@/shared/utils/date';
 import { FEEDBACK_TYPES, type FeedbackType } from '@/shared/constants/button/feedback';
 import type { Entry } from '@/features/calendar/types/calendar';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { getInitialFormState } from '@/features/calendar/utils/migraine-panel';
 import { ENTRY_STORAGE_KEY } from '@/features/calendar/constants/calendar';
 
@@ -27,6 +27,21 @@ export function useMigrainePanel(
 	const [prevDate, setPrevDate] = useState(date);
 	const [prevDisabled, setPrevDisabled] = useState(disabled);
 	const [prevPrefilled, setPrevPrefilled] = useState(prefilled);
+	const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+	const clearCloseTimer = () => {
+		if (closeTimer.current === null) return;
+		clearTimeout(closeTimer.current);
+		closeTimer.current = null;
+	};
+
+	useEffect(() => {
+		return () => {
+			if (closeTimer.current === null) return;
+			clearTimeout(closeTimer.current);
+			closeTimer.current = null;
+		};
+	}, [date]);
 
 	if (
 		date.getTime() !== prevDate.getTime() ||
@@ -54,6 +69,8 @@ export function useMigrainePanel(
 	};
 
 	const submitNewEntry = async () => {
+		clearCloseTimer();
+
 		try {
 			setIsLoading(true);
 
@@ -109,6 +126,15 @@ export function useMigrainePanel(
 		void deleteEntry();
 	};
 
+	const cancelEdit = () => {
+		setAreInputsDisabled(true);
+		setCacheFeedback(FEEDBACK_TYPES.NULL);
+		setSaveFeedback(FEEDBACK_TYPES.NULL);
+		setDeleteFeedback(FEEDBACK_TYPES.NULL);
+		setIsConfirmingDelete(false);
+		if (prefilled) setForm(getInitialFormState(prefilled));
+	};
+
 	const saveNewEntry = () => {
 		try {
 			localStorage.setItem(
@@ -120,8 +146,11 @@ export function useMigrainePanel(
 			);
 
 			setCacheFeedback(FEEDBACK_TYPES.SUCCESS);
-
-			setTimeout(() => onClose(), 500);
+			clearCloseTimer();
+			closeTimer.current = setTimeout(() => {
+				closeTimer.current = null;
+				onClose();
+			}, 500);
 		} catch (err) {
 			console.error(err);
 			setCacheFeedback(FEEDBACK_TYPES.ERROR);
@@ -141,6 +170,7 @@ export function useMigrainePanel(
 		showMedicine,
 		submitNewEntry,
 		saveNewEntry,
+		cancelEdit,
 		requestDelete,
 	} as const;
 }

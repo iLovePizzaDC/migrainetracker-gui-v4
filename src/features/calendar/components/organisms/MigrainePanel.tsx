@@ -1,12 +1,12 @@
-import type { Entry } from '@/features/calendar/types/calendar';
-import { useMigrainePanel } from '@/features/calendar/hooks/use-migraine-panel';
 import MigrainePanelHeader from '@/features/calendar/components/molecules/content/MigrainePanelHeader';
 import Durations from '@/features/calendar/components/molecules/forms/Durations';
 import Intensity from '@/features/calendar/components/molecules/forms/Intensity';
-import Symptoms from '@/features/calendar/components/molecules/forms/Symptoms';
 import Medicine from '@/features/calendar/components/molecules/forms/Medicine';
 import Midas from '@/features/calendar/components/molecules/forms/Midas';
+import Symptoms from '@/features/calendar/components/molecules/forms/Symptoms';
 import MigrainePanelActions from '@/features/calendar/components/molecules/MigrainePanelActions';
+import { useMigrainePanel } from '@/features/calendar/hooks/use-migraine-panel';
+import type { Entry } from '@/features/calendar/types/calendar';
 import Reveal from '@/shared/components/atoms/Reveal';
 import SubmitButton from '@/shared/components/atoms/SubmitButton';
 import { FEEDBACK_TYPES } from '@/shared/constants/button/feedback';
@@ -42,6 +42,7 @@ function MigrainePanel({
 		showMedicine,
 		submitNewEntry,
 		saveNewEntry,
+		cancelEdit,
 		requestDelete,
 	} = useMigrainePanel(date, onClose, disabled, prefilled);
 
@@ -56,7 +57,10 @@ function MigrainePanel({
 						onClose={onClose}
 						prefilled={prefilled}
 						areInputsDisabled={areInputsDisabled}
-						setAreInputsDisabled={setAreInputsDisabled}
+						setAreInputsDisabled={(next) => {
+							if (next) cancelEdit();
+							else setAreInputsDisabled(false);
+						}}
 						isLoading={isLoading}
 					/>
 					<div className='grid items-start gap-x-8 gap-y-5 lg:grid-cols-2'>
@@ -88,35 +92,40 @@ function MigrainePanel({
 							disabled={inputsDisabled}
 						/>
 					</div>
-					<div className='space-y-3 border-t border-white/[0.06] pt-5'>
-						{canDelete && (
+					{(canDelete || !areInputsDisabled) && (
+						<div className='space-y-3 border-t border-white/[0.06] pt-5'>
 							<div className='flex flex-wrap items-center gap-3'>
-								<SubmitButton
-									type={BUTTON_TYPES.BUTTON}
-									label={isConfirmingDelete ? 'Confirm delete' : 'Delete'}
-									onClick={requestDelete}
-									variant='secondary'
-									loading={isLoading}
-									disabled={isLoading}
-									feedback={deleteFeedback}
-								/>
-								{deleteFeedback === FEEDBACK_TYPES.ERROR && (
-									<p className='form-error' role='alert'>
-										Could not delete this day.
-									</p>
+								{canDelete && (
+									<SubmitButton
+										type={BUTTON_TYPES.BUTTON}
+										label={isConfirmingDelete ? 'Confirm delete' : 'Delete'}
+										onClick={requestDelete}
+										variant='secondary'
+										loading={isLoading}
+										disabled={isLoading}
+										feedback={deleteFeedback}
+										className='mr-auto'
+									/>
+								)}
+								{!areInputsDisabled && (
+									<div className={canDelete ? undefined : 'ml-auto'}>
+										<MigrainePanelActions
+											cacheFeedback={cacheFeedback}
+											saveFeedback={saveFeedback}
+											isLoading={isLoading}
+											saveNewEntry={saveNewEntry}
+											submitNewEntry={submitNewEntry}
+										/>
+									</div>
 								)}
 							</div>
-						)}
-						<div className={areInputsDisabled ? 'invisible pointer-events-none' : undefined}>
-							<MigrainePanelActions
-								cacheFeedback={cacheFeedback}
-								saveFeedback={saveFeedback}
-								isLoading={isLoading}
-								saveNewEntry={saveNewEntry}
-								submitNewEntry={submitNewEntry}
-							/>
+							{canDelete && deleteFeedback === FEEDBACK_TYPES.ERROR && (
+								<p className='form-error' role='alert'>
+									Could not delete this day.
+								</p>
+							)}
 						</div>
-					</div>
+					)}
 				</div>
 			</div>
 		</Reveal>

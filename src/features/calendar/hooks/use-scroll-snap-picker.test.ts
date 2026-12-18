@@ -35,20 +35,32 @@ describe('useScrollSnapPicker', () => {
 		expect(minuteEl.scrollTop).toBe(mIndex * ITEM_HEIGHT);
 	});
 
+	it('leaves a typed minute that is not on the grid where it is', () => {
+		const { result, rerender } = renderHook(({ open, h, m }) => useScrollSnapPicker(open, h, m), {
+			initialProps: { open: false, h: '10', m: '07' },
+		});
+
+		const hourEl = document.createElement('div');
+		const minuteEl = document.createElement('div');
+		minuteEl.scrollTop = 123;
+		result.current.hourRef.current = hourEl;
+		result.current.minuteRef.current = minuteEl;
+
+		rerender({ open: true, h: '10', m: '07' });
+
+		expect(hourEl.scrollTop).toBe(PICKER_HOURS.indexOf('10') * ITEM_HEIGHT);
+		expect(minuteEl.scrollTop).toBe(123);
+	});
+
 	it('scrolls to correct index', () => {
 		const { result } = renderHook(() => useScrollSnapPicker(false, '00', '00'));
 
 		const el = document.createElement('div');
-		el.scrollTo = vi.fn();
-
 		const ref = { current: el };
 
 		result.current.scrollToIndex(ref, 3);
 
-		expect(el.scrollTo).toHaveBeenCalledWith({
-			top: 3 * ITEM_HEIGHT,
-			behavior: 'smooth',
-		});
+		expect(el.scrollTop).toBe(3 * ITEM_HEIGHT);
 	});
 
 	it('calls onSelect with snapped value after scroll', async () => {
@@ -60,7 +72,6 @@ describe('useScrollSnapPicker', () => {
 
 		const el = document.createElement('div');
 		el.scrollTop = 85;
-		el.scrollTo = vi.fn();
 
 		const event = {
 			currentTarget: el,
@@ -74,8 +85,8 @@ describe('useScrollSnapPicker', () => {
 			vi.advanceTimersByTime(100);
 		});
 
-		expect(onSelect).toHaveBeenCalled();
-		expect(el.scrollTo).toHaveBeenCalled();
+		expect(onSelect).toHaveBeenCalledWith('03');
+		expect(el.scrollTop).toBe(3 * ITEM_HEIGHT);
 	});
 
 	it('blurs input on scroll', () => {
