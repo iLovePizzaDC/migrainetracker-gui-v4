@@ -50,13 +50,12 @@ function AddStockForm({ medicines, onAdd, onCancel }: IAddStockForm) {
 
 	return (
 		<form
-			className='glass-panel card-padding grid gap-4'
+			className='grid gap-4'
 			onSubmit={(event) => {
 				event.preventDefault();
 				void save();
 			}}
 		>
-			<h2 className='text-sm font-medium text-white/80'>Add what you have at home</h2>
 			<div className='grid gap-4 sm:grid-cols-2'>
 				<DropdownInput
 					id='stock-medicine'
