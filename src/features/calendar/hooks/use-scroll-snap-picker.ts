@@ -28,11 +28,11 @@ export function useScrollSnapPicker(open: boolean, selectedHour: string, selecte
 		const mIndex = PICKER_MINUTES.indexOf(selectedMinute);
 		const pending = pendingByColumn.current;
 
-		if (hourRef.current && pending.get(hourRef.current)?.timeoutId == null) {
+		if (hourRef.current && hIndex >= 0 && pending.get(hourRef.current)?.timeoutId == null) {
 			hourRef.current.scrollTop = hIndex * ITEM_HEIGHT;
 		}
 
-		if (minuteRef.current && pending.get(minuteRef.current)?.timeoutId == null) {
+		if (minuteRef.current && mIndex >= 0 && pending.get(minuteRef.current)?.timeoutId == null) {
 			minuteRef.current.scrollTop = mIndex * ITEM_HEIGHT;
 		}
 	}, [open, selectedHour, selectedMinute]);
@@ -57,20 +57,14 @@ export function useScrollSnapPicker(open: boolean, selectedHour: string, selecte
 	}, []);
 
 	const scrollToIndex = (ref: React.RefObject<HTMLDivElement | null>, index: number) => {
-		ref.current?.scrollTo({
-			top: index * ITEM_HEIGHT,
-			behavior: 'smooth',
-		});
+		if (ref.current) {
+			ref.current.scrollTop = index * ITEM_HEIGHT;
+		}
 	};
 
 	const handleScrollEnd = (el: HTMLDivElement, values: string[], onSelect: (v: string) => void) => {
 		const index = clamp(Math.round(el.scrollTop / ITEM_HEIGHT), 0, values.length - 1);
-
-		el.scrollTo({
-			top: index * ITEM_HEIGHT,
-			behavior: 'smooth',
-		});
-
+		el.scrollTop = index * ITEM_HEIGHT;
 		onSelect(values[index]);
 	};
 

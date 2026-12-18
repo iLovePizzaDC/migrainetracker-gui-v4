@@ -1,14 +1,9 @@
-export type MedicineStock = {
+import type { NewMedicineStock } from '@/shared/api/medicine-stock.api';
+
+export type { NewMedicineStock };
+
+export type MedicineStock = NewMedicineStock & {
 	id: string;
-	medicineId: string;
 	name: string;
 	abbreviation: string;
-	quantity: number;
-	lowStockAt: number;
-};
-
-export type NewMedicineStock = {
-	medicineId: string;
-	quantity: number;
-	lowStockAt: number;
 };

@@ -1,19 +1,21 @@
 import { DEFAULT_LOW_STOCK_AT } from '@/features/medicine-stock/constants/stock';
 import type { NewMedicineStock } from '@/features/medicine-stock/types/stock';
+import { parseDoseCount } from '@/features/medicine-stock/utils/stock';
 import DropdownInput from '@/shared/components/atoms/inputs/DropdownInput';
 import TextInput from '@/shared/components/atoms/inputs/TextInput';
 import SubmitButton from '@/shared/components/atoms/SubmitButton';
 import { BUTTON_TYPES } from '@/shared/constants/input/button';
 import { INPUT_TYPES } from '@/shared/constants/input/input';
 import type { Medicine } from '@/shared/types/medicine';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 
 interface IAddStockForm {
 	medicines: Medicine[];
 	onAdd: (draft: NewMedicineStock) => Promise<void>;
+	onCancel: () => void;
 }
 
-function AddStockForm({ medicines, onAdd }: IAddStockForm) {
+function AddStockForm({ medicines, onAdd, onCancel }: IAddStockForm) {
 	const [medicineId, setMedicineId] = useState(medicines[0]?.id ?? '');
 	const [quantity, setQuantity] = useState('1');
 	const [error, setError] = useState('');
@@ -23,18 +25,11 @@ function AddStockForm({ medicines, onAdd }: IAddStockForm) {
 		? medicineId
 		: (medicines[0]?.id ?? '');
 
-	if (selectedId !== medicineId) {
-		setMedicineId(selectedId);
-	}
-
-	const parsedQuantity = Number(quantity);
-	const canSave = useMemo(
-		() => selectedId.length > 0 && Number.isFinite(parsedQuantity) && parsedQuantity >= 0,
-		[selectedId, parsedQuantity],
-	);
+	const parsedQuantity = parseDoseCount(quantity);
+	const canSave = selectedId.length > 0 && parsedQuantity !== null;
 
 	const save = async () => {
-		if (!canSave || isSaving) return;
+		if (parsedQuantity === null || !canSave || isSaving) return;
 
 		try {
 			setIsSaving(true);
@@ -55,13 +50,12 @@ function AddStockForm({ medicines, onAdd }: IAddStockForm) {
 
 	return (
 		<form
-			className='glass-panel card-padding grid gap-4'
+			className='grid gap-4'
 			onSubmit={(event) => {
 				event.preventDefault();
 				void save();
 			}}
 		>
-			<h2 className='text-sm font-medium text-white/80'>Add what you have at home</h2>
 			<div className='grid gap-4 sm:grid-cols-2'>
 				<DropdownInput
 					id='stock-medicine'
@@ -89,7 +83,14 @@ function AddStockForm({ medicines, onAdd }: IAddStockForm) {
 					{error}
 				</p>
 			)}
-			<div className='flex justify-end'>
+			<div className='flex justify-end gap-3'>
+				<SubmitButton
+					type={BUTTON_TYPES.BUTTON}
+					label='Cancel'
+					variant='secondary'
+					onClick={onCancel}
+					disabled={isSaving}
+				/>
 				<SubmitButton
 					type={BUTTON_TYPES.SUBMIT}
 					label='Add'

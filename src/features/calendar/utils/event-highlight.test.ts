@@ -12,8 +12,8 @@ const makeDescription = (overrides: Partial<MigraineDescription> = {}): Migraine
 	duration: [],
 	intensity: INTENSITY_TYPES.LOW,
 	symptoms: [],
-	medicine: '',
-	effectiveness: [],
+	medicine: {},
+	effectiveness: {},
 	midas: {
 		workMissed: true,
 		workImpaired: false,

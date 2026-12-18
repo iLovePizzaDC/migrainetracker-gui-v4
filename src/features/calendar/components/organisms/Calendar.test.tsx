@@ -1,11 +1,7 @@
 import Calendar from '@/features/calendar/components/organisms/Calendar';
 import { ENTRY_STORAGE_KEY, type STRENGTH_MAP } from '@/features/calendar/constants/calendar';
 import { useCalendar } from '@/features/calendar/hooks/use-calendar';
-import {
-	EFFECTIVENESS_TYPES,
-	INTENSITY_TYPES,
-	SYMPTOM_TYPES,
-} from '@/shared/constants/event/event-details';
+import { INTENSITY_TYPES, SYMPTOM_TYPES } from '@/shared/constants/event/event-details';
 import { MEDICINE_TYPES } from '@/shared/constants/user/medicine';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -34,9 +30,6 @@ vi.mock('@/shared/hooks/use-user', () => ({
 vi.mock('@/features/calendar/hooks/use-calendar', () => ({
 	useCalendar: vi.fn(),
 }));
-vi.mock('@/features/medicine-stock/hooks/use-medicine-stock', () => ({
-	useMedicineStock: () => ({ reloadStock: vi.fn() }),
-}));
 vi.mock('@/features/calendar/utils/event-highlight');
 vi.mock('@/features/calendar/components/molecules/forms/Durations', () => ({
 	default: () => <div>durations</div>,
@@ -56,8 +49,8 @@ const mockEvent1 = {
 		],
 		intensity: INTENSITY_TYPES.HIGH,
 		symptoms: [SYMPTOM_TYPES.NOISE, SYMPTOM_TYPES.LIGHT, SYMPTOM_TYPES.SMELL],
-		medicine: `${mockMedValue}_1`,
-		effectiveness: [EFFECTIVENESS_TYPES.EFFECTIVE],
+		medicine: { [`${mockMedValue}_1`]: 1 },
+		effectiveness: { [`${mockMedValue}_1`]: 1 },
 		midas: {
 			workMissed: true,
 			workImpaired: false,
@@ -79,8 +72,8 @@ const mockEvent2 = {
 		],
 		intensity: INTENSITY_TYPES.HIGH,
 		symptoms: [SYMPTOM_TYPES.NOISE, SYMPTOM_TYPES.LIGHT, SYMPTOM_TYPES.SMELL],
-		medicine: `${mockMedValue}_1`,
-		effectiveness: [EFFECTIVENESS_TYPES.EFFECTIVE],
+		medicine: { [`${mockMedValue}_1`]: 1 },
+		effectiveness: { [`${mockMedValue}_1`]: 1 },
 		midas: {
 			workMissed: true,
 			workImpaired: false,

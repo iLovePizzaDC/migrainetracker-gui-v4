@@ -68,6 +68,7 @@ const baseHookReturn = {
 	showMedicine: true,
 	submitNewEntry: vi.fn(),
 	saveNewEntry: vi.fn(),
+	cancelEdit: vi.fn(),
 	deleteFeedback: null,
 	isConfirmingDelete: false,
 	requestDelete: vi.fn(),
@@ -120,7 +121,7 @@ describe('<MigrainePanel />', () => {
 
 		render(<MigrainePanel date={mockDate} onClose={mockOnClose} isOpen canDelete />);
 
-		expect(screen.getByTestId('actions').parentElement).toHaveClass('invisible');
+		expect(screen.queryByTestId('actions')).not.toBeInTheDocument();
 		await user.click(screen.getByRole('button', { name: 'Delete' }));
 		expect(requestDelete).toHaveBeenCalledOnce();
 	});
@@ -139,7 +140,7 @@ describe('<MigrainePanel />', () => {
 
 		render(<MigrainePanel date={mockDate} onClose={mockOnClose} isOpen />);
 
-		expect(screen.getByTestId('actions').parentElement).toHaveClass('invisible');
+		expect(screen.queryByTestId('actions')).not.toBeInTheDocument();
 	});
 
 	it('passes disabled=true to molecules when areInputsDisabled is true', () => {
@@ -178,12 +179,25 @@ describe('<MigrainePanel />', () => {
 		expect(mockOnClose).toHaveBeenCalledOnce();
 	});
 
-	it('forwards setAreInputsDisabled to the header', async () => {
+	it('cancels editing through the header', async () => {
 		render(<MigrainePanel date={mockDate} onClose={mockOnClose} isOpen />);
 
 		await user.click(screen.getByTestId('header-toggle-trigger'));
 
-		expect(baseHookReturn.setAreInputsDisabled).toHaveBeenCalledWith(true);
+		expect(baseHookReturn.cancelEdit).toHaveBeenCalledOnce();
+	});
+
+	it('enables editing through the header', async () => {
+		vi.mocked(useMigrainePanel).mockReturnValue({
+			...baseHookReturn,
+			areInputsDisabled: true,
+		} as any);
+
+		render(<MigrainePanel date={mockDate} onClose={mockOnClose} isOpen />);
+
+		await user.click(screen.getByTestId('header-toggle-trigger'));
+
+		expect(baseHookReturn.setAreInputsDisabled).toHaveBeenCalledWith(false);
 	});
 
 	it('forwards feedback state and callbacks to actions', async () => {

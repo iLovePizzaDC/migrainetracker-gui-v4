@@ -5,8 +5,6 @@ export type DatedEvent = {
 	date: Date;
 };
 
-export type DescriptionEffectiveness = 'yes' | 'no' | '';
-
 export type MigraineDescription = {
 	duration: {
 		start: number;
@@ -14,8 +12,8 @@ export type MigraineDescription = {
 	}[];
 	intensity: IntensityType;
 	symptoms: SymptomType[];
-	medicine: string;
-	effectiveness: DescriptionEffectiveness[];
+	medicine: Record<string, number>;
+	effectiveness: Record<string, number>;
 	midas: {
 		workMissed: boolean;
 		workImpaired: boolean;

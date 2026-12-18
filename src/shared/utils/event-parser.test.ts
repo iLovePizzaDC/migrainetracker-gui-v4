@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatEffectiveness, formatMedicine } from '@/shared/utils/event-parser';
+import { formatTakenMedicines } from '@/shared/utils/event-parser';
 
 const makeMedicine = (abbreviation: string, taken: number, effectiveness: number) => ({
 	medicine: { abbreviation, label: abbreviation.toUpperCase() },
@@ -7,49 +7,40 @@ const makeMedicine = (abbreviation: string, taken: number, effectiveness: number
 	effectiveness,
 });
 
-describe('formatMedicine', () => {
-	it('returns single medicine repeated by taken count', () => {
-		expect(formatMedicine([makeMedicine('ibu', 3, 0)])).toBe('ibu,ibu,ibu');
+describe('formatTakenMedicines', () => {
+	it('keeps the effectiveness count instead of collapsing it to yes or no', () => {
+		expect(formatTakenMedicines([makeMedicine('st', 2, 1), makeMedicine('suma', 1, 0)])).toEqual({
+			medicine: { st: 2, suma: 1 },
+			effectiveness: { st: 1, suma: 0 },
+		});
 	});
 
-	it('returns multiple medicines concatenated', () => {
-		expect(formatMedicine([makeMedicine('ibu', 2, 0), makeMedicine('par', 1, 0)])).toBe(
-			'ibu,ibu,par',
-		);
+	it('keeps a medicine ineffective when no dose worked', () => {
+		expect(formatTakenMedicines([makeMedicine('ibu', 3, 0)])).toEqual({
+			medicine: { ibu: 3 },
+			effectiveness: { ibu: 0 },
+		});
 	});
 
-	it('returns empty string for empty array', () => {
-		expect(formatMedicine([])).toBe('');
+	it('returns empty maps when nothing was taken', () => {
+		expect(formatTakenMedicines([])).toEqual({ medicine: {}, effectiveness: {} });
+		expect(formatTakenMedicines([makeMedicine('ibu', 0, 1)])).toEqual({
+			medicine: {},
+			effectiveness: {},
+		});
 	});
 
-	it('returns single entry for taken=1', () => {
-		expect(formatMedicine([makeMedicine('asp', 1, 0)])).toBe('asp');
-	});
-});
-
-describe('formatEffectiveness', () => {
-	it('returns all "yes" when effectiveness equals taken', () => {
-		expect(formatEffectiveness([makeMedicine('ibu', 2, 2)])).toBe('yes,yes');
+	it('sums effectiveness counts for the same medicine', () => {
+		expect(formatTakenMedicines([makeMedicine('ibu', 1, 0), makeMedicine('ibu', 1, 1)])).toEqual({
+			medicine: { ibu: 2 },
+			effectiveness: { ibu: 1 },
+		});
 	});
 
-	it('returns all "no" when effectiveness is 0', () => {
-		expect(formatEffectiveness([makeMedicine('ibu', 2, 0)])).toBe('no,no');
-	});
-
-	it('returns mixed "no" and "yes"', () => {
-		expect(formatEffectiveness([makeMedicine('ibu', 3, 1)])).toBe('no,no,yes');
-	});
-
-	it('handles multiple medicines', () => {
-		const result = formatEffectiveness([makeMedicine('ibu', 2, 1), makeMedicine('par', 1, 1)]);
-		expect(result).toBe('no,yes,yes');
-	});
-
-	it('returns empty string for empty array', () => {
-		expect(formatEffectiveness([])).toBe('');
-	});
-
-	it('clamps effectiveness that exceeds taken', () => {
-		expect(formatEffectiveness([makeMedicine('ibu', 2, 5)])).toBe('yes,yes');
+	it('does not let effectiveness exceed the doses taken', () => {
+		expect(formatTakenMedicines([makeMedicine('ibu', 2, 5)])).toEqual({
+			medicine: { ibu: 2 },
+			effectiveness: { ibu: 2 },
+		});
 	});
 });
