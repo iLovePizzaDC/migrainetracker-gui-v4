@@ -1,4 +1,4 @@
-import { formatStockQuantity, stockLevel } from '@/features/medicine-stock/utils/stock';
+import { stockLevel } from '@/features/medicine-stock/utils/stock';
 import type { MedicineStock } from '@/features/medicine-stock/types/stock';
 import { CheckBadgeIcon, MinusIcon, PlusIcon, TrashIcon } from '@heroicons/react/24/outline';
 import { useState } from 'react';
@@ -16,10 +16,21 @@ const levelLabel = {
 } as const;
 
 const levelClass = {
-	out: 'text-red-400/90',
-	low: 'text-yellow-400/90',
-	ok: 'text-emerald-400/90',
+	out: 'bg-red-400/10 text-red-300',
+	low: 'bg-yellow-400/10 text-yellow-200',
+	ok: 'bg-emerald-400/10 text-emerald-300',
 } as const;
+
+const barClass = {
+	out: 'bg-red-400/80',
+	low: 'bg-yellow-400/80',
+	ok: 'bg-emerald-400/80',
+} as const;
+
+const stockFill = (quantity: number, lowStockAt: number) => {
+	const span = Math.max(lowStockAt * 2, 1);
+	return Math.min(100, Math.round((Math.max(quantity, 0) / span) * 100));
+};
 
 function StockCard({ item, onChangeQuantity, onRemove }: IStockCard) {
 	const level = stockLevel(item);
@@ -41,54 +52,67 @@ function StockCard({ item, onChangeQuantity, onRemove }: IStockCard) {
 		void onRemove(item.id).finally(() => setIsRemoving(false));
 	};
 
+	const doseLabel = item.quantity === 1 ? 'dose' : 'doses';
+
 	return (
-		<article className='glass-panel card-padding flex min-w-0 flex-col gap-4'>
+		<article className='glass-panel card-padding flex min-w-0 flex-col gap-5'>
 			<div className='flex items-start justify-between gap-3'>
 				<div className='min-w-0'>
-					<h2 className='truncate text-base font-medium text-white/90'>{item.name}</h2>
-					<p className='mt-1 text-xs uppercase tracking-[0.12em] text-white/40'>
+					<p className='text-[11px] font-medium uppercase tracking-[0.14em] text-white/40'>
 						{item.abbreviation}
 					</p>
+					<h2 className='mt-1 truncate text-base font-medium text-white/90'>{item.name}</h2>
 				</div>
-				<div className='flex shrink-0 items-center gap-2'>
-					<p className={`text-xs font-medium ${levelClass[level]}`}>{levelLabel[level]}</p>
-					<button
-						type='button'
-						aria-label={
-							isConfirmingRemove
-								? `Confirm remove ${item.name} from stock`
-								: `Remove ${item.name} from stock`
-						}
-						onClick={remove}
-						disabled={isRemoving}
-						className='rounded-md p-1 text-white/40 transition-colors duration-200 ease-soft hover:text-red-400 disabled:opacity-40'
-					>
-						{isConfirmingRemove ? (
-							<CheckBadgeIcon className='h-4 w-4' />
-						) : (
-							<TrashIcon className='h-4 w-4' />
-						)}
-					</button>
-				</div>
-			</div>
-
-			<p className={`text-2xl font-medium tracking-tight ${levelClass[level]}`} aria-live='polite'>
-				{formatStockQuantity(item.quantity)}
-			</p>
-
-			<div className='flex gap-2'>
 				<button
 					type='button'
-					className='icon-btn'
+					aria-label={
+						isConfirmingRemove
+							? `Confirm remove ${item.name} from stock`
+							: `Remove ${item.name} from stock`
+					}
+					onClick={remove}
+					disabled={isRemoving}
+					className='rounded-md p-1 text-white/35 transition-colors duration-200 ease-soft hover:text-red-400 disabled:opacity-40'
+				>
+					{isConfirmingRemove ? (
+						<CheckBadgeIcon className='h-4 w-4' />
+					) : (
+						<TrashIcon className='h-4 w-4' />
+					)}
+				</button>
+			</div>
+
+			<div className='flex items-end justify-between gap-3'>
+				<p className='flex items-baseline gap-2 text-white/90' aria-live='polite'>
+					<span className='text-3xl font-medium tabular-nums tracking-tight'>{item.quantity}</span>
+					<span className='text-sm text-white/45'>{doseLabel}</span>
+				</p>
+				<p className={`rounded-full px-2.5 py-1 text-[11px] font-medium ${levelClass[level]}`}>
+					{levelLabel[level]}
+				</p>
+			</div>
+
+			<div className='h-1 overflow-hidden rounded-full bg-white/[0.08]' aria-hidden>
+				<div
+					className={`h-full rounded-full transition-[width] duration-350 ease-smooth ${barClass[level]}`}
+					style={{ width: `${stockFill(item.quantity, item.lowStockAt)}%` }}
+				/>
+			</div>
+
+			<div className='inline-flex w-fit items-center rounded-xl border border-white/[0.08] bg-black/20 p-1'>
+				<button
+					type='button'
+					className='icon-btn !h-9 !w-9'
 					aria-label={`Remove one ${item.name}`}
 					onClick={() => changeQuantity(-1)}
 					disabled={item.quantity === 0}
 				>
 					<MinusIcon />
 				</button>
+				<span className='mx-1 h-4 w-px bg-white/10' aria-hidden />
 				<button
 					type='button'
-					className='icon-btn'
+					className='icon-btn !h-9 !w-9'
 					aria-label={`Add one ${item.name}`}
 					onClick={() => changeQuantity(1)}
 				>

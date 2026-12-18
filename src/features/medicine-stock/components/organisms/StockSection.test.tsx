@@ -81,9 +81,9 @@ describe('<StockSection />', () => {
 		render(<StockSection />);
 
 		expect(screen.getByRole('heading', { name: 'Ibuprofen' })).toBeInTheDocument();
-		expect(screen.getByText('18 doses')).toBeInTheDocument();
-		expect(screen.getByText('Running low')).toBeInTheDocument();
-		expect(screen.getByText('Out')).toBeInTheDocument();
+		expect(screen.getByText('18')).toBeInTheDocument();
+		expect(screen.getAllByText('Running low')).toHaveLength(2);
+		expect(screen.getAllByText('Out')).toHaveLength(2);
 	});
 
 	it('asks the server for the next quantity', async () => {
@@ -100,8 +100,10 @@ describe('<StockSection />', () => {
 	it('adds stock for a medicine that is not listed yet', async () => {
 		render(<StockSection />);
 
-		expect(screen.queryByLabelText('Doses at home')).not.toBeInTheDocument();
+		const reveal = screen.getByTestId('add-stock-reveal');
+		expect(reveal).toHaveClass('grid-rows-[0fr]');
 		await user.click(screen.getByRole('button', { name: 'Add what you have at home' }));
+		expect(reveal).toHaveClass('grid-rows-[1fr]');
 		await user.clear(screen.getByLabelText('Doses at home'));
 		await user.type(screen.getByLabelText('Doses at home'), '9');
 		await user.click(screen.getByRole('button', { name: 'Add' }));
@@ -111,7 +113,7 @@ describe('<StockSection />', () => {
 			quantity: 9,
 			lowStockAt: 5,
 		});
-		expect(screen.queryByLabelText('Doses at home')).not.toBeInTheDocument();
+		expect(reveal).toHaveClass('grid-rows-[0fr]');
 	});
 
 	it('hides the form again when adding is cancelled', async () => {
@@ -120,7 +122,7 @@ describe('<StockSection />', () => {
 		await user.click(screen.getByRole('button', { name: 'Add what you have at home' }));
 		await user.click(screen.getByRole('button', { name: 'Cancel' }));
 
-		expect(screen.queryByLabelText('Doses at home')).not.toBeInTheDocument();
+		expect(screen.getByTestId('add-stock-reveal')).toHaveClass('grid-rows-[0fr]');
 		expect(screen.getByRole('button', { name: 'Add what you have at home' })).toBeInTheDocument();
 	});
 
