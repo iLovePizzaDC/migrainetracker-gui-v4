@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.12.1](https://github.com/iLovePizzaDC/migrainetracker-gui-v4/compare/v1.12.0...v1.12.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* move stock behind button ([#223](https://github.com/iLovePizzaDC/migrainetracker-gui-v4/issues/223)) ([67b3bbb](https://github.com/iLovePizzaDC/migrainetracker-gui-v4/commit/67b3bbb9efef0de05c7d20432cd8d327e4866b3f))
+
 ## [1.12.0](https://github.com/iLovePizzaDC/migrainetracker-gui-v4/compare/v1.11.4...v1.12.0) (2026-12-17)
 
 
