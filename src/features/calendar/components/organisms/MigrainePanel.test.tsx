@@ -121,7 +121,7 @@ describe('<MigrainePanel />', () => {
 
 		render(<MigrainePanel date={mockDate} onClose={mockOnClose} isOpen canDelete />);
 
-		expect(screen.getByTestId('actions').parentElement).toHaveClass('invisible');
+		expect(screen.queryByTestId('actions')).not.toBeInTheDocument();
 		await user.click(screen.getByRole('button', { name: 'Delete' }));
 		expect(requestDelete).toHaveBeenCalledOnce();
 	});
@@ -140,7 +140,7 @@ describe('<MigrainePanel />', () => {
 
 		render(<MigrainePanel date={mockDate} onClose={mockOnClose} isOpen />);
 
-		expect(screen.getByTestId('actions').parentElement).toHaveClass('invisible');
+		expect(screen.queryByTestId('actions')).not.toBeInTheDocument();
 	});
 
 	it('passes disabled=true to molecules when areInputsDisabled is true', () => {

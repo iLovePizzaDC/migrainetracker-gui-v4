@@ -92,35 +92,40 @@ function MigrainePanel({
 							disabled={inputsDisabled}
 						/>
 					</div>
-					<div className='space-y-3 border-t border-white/[0.06] pt-5'>
-						{canDelete && (
-							<>
-								<SubmitButton
-									type={BUTTON_TYPES.BUTTON}
-									label={isConfirmingDelete ? 'Confirm delete' : 'Delete'}
-									onClick={requestDelete}
-									variant='secondary'
-									loading={isLoading}
-									disabled={isLoading}
-									feedback={deleteFeedback}
-								/>
-								{deleteFeedback === FEEDBACK_TYPES.ERROR && (
-									<p className='form-error' role='alert'>
-										Could not delete this day.
-									</p>
+					{(canDelete || !areInputsDisabled) && (
+						<div className='space-y-3 border-t border-white/[0.06] pt-5'>
+							<div className='flex flex-wrap items-center gap-3'>
+								{canDelete && (
+									<SubmitButton
+										type={BUTTON_TYPES.BUTTON}
+										label={isConfirmingDelete ? 'Confirm delete' : 'Delete'}
+										onClick={requestDelete}
+										variant='secondary'
+										loading={isLoading}
+										disabled={isLoading}
+										feedback={deleteFeedback}
+										className='mr-auto'
+									/>
 								)}
-							</>
-						)}
-						<div className={areInputsDisabled ? 'invisible pointer-events-none' : undefined}>
-							<MigrainePanelActions
-								cacheFeedback={cacheFeedback}
-								saveFeedback={saveFeedback}
-								isLoading={isLoading}
-								saveNewEntry={saveNewEntry}
-								submitNewEntry={submitNewEntry}
-							/>
+								{!areInputsDisabled && (
+									<div className={canDelete ? undefined : 'ml-auto'}>
+										<MigrainePanelActions
+											cacheFeedback={cacheFeedback}
+											saveFeedback={saveFeedback}
+											isLoading={isLoading}
+											saveNewEntry={saveNewEntry}
+											submitNewEntry={submitNewEntry}
+										/>
+									</div>
+								)}
+							</div>
+							{canDelete && deleteFeedback === FEEDBACK_TYPES.ERROR && (
+								<p className='form-error' role='alert'>
+									Could not delete this day.
+								</p>
+							)}
 						</div>
-					</div>
+					)}
 				</div>
 			</div>
 		</Reveal>

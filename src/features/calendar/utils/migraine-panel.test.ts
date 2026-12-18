@@ -97,7 +97,7 @@ describe('getInitialFormState', () => {
 			durations: [],
 			medicines: [],
 			midas: DEFAULT_MIDAS,
-		} as Entry);
+		} as unknown as Entry);
 
 		expect(result.symptoms).toEqual([]);
 		expect(result.intensity).toBe(INTENSITY_TYPES.MEDIUM);
