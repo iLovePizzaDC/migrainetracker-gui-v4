@@ -49,9 +49,11 @@ function Durations({ durations, onChange, disabled = false }: IDurations) {
 							label='Start'
 							value={duration.startTime}
 							onChange={(value) => {
-								const updated = [...durations];
-								updated[index].startTime = value;
-								onChange(updated);
+								onChange(
+									durations.map((item, itemIndex) =>
+										itemIndex === index ? { ...item, startTime: value } : item,
+									),
+								);
 							}}
 							disabled={disabled}
 						/>
@@ -60,9 +62,11 @@ function Durations({ durations, onChange, disabled = false }: IDurations) {
 							label='End'
 							value={duration.endTime}
 							onChange={(value) => {
-								const updated = [...durations];
-								updated[index].endTime = value;
-								onChange(updated);
+								onChange(
+									durations.map((item, itemIndex) =>
+										itemIndex === index ? { ...item, endTime: value } : item,
+									),
+								);
 							}}
 							disabled={disabled}
 						/>

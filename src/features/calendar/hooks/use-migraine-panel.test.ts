@@ -267,6 +267,26 @@ describe('useMigrainePanel', () => {
 		});
 	});
 
+	describe('cancelEdit', () => {
+		it('restores the original entry and locks the form', () => {
+			const { result } = renderHook(() =>
+				useMigrainePanel(testDate, onClose, true, prefilledEntry),
+			);
+
+			act(() => {
+				result.current.setAreInputsDisabled(false);
+				result.current.updateForm('intensity', INTENSITY_TYPES.HIGH);
+			});
+
+			act(() => {
+				result.current.cancelEdit();
+			});
+
+			expect(result.current.areInputsDisabled).toBe(true);
+			expect(result.current.form).toEqual(prefilledEntry);
+		});
+	});
+
 	describe('saveNewEntry', () => {
 		beforeEach(() => {
 			vi.useFakeTimers();
@@ -327,6 +347,45 @@ describe('useMigrainePanel', () => {
 
 			setItemSpy.mockRestore();
 			consoleErrorSpy.mockRestore();
+		});
+
+		it('does not close a different day after Save', () => {
+			const { result, rerender } = renderHook(
+				({ date }) => useMigrainePanel(date, onClose, false, null),
+				{ initialProps: { date: testDate } },
+			);
+
+			act(() => {
+				result.current.saveNewEntry();
+			});
+
+			rerender({ date: new Date('2026-07-28T00:00:00Z') });
+
+			act(() => {
+				vi.advanceTimersByTime(500);
+			});
+
+			expect(onClose).not.toHaveBeenCalled();
+		});
+
+		it('stays local when the day already exists', () => {
+			const setItemSpy = vi.spyOn(Storage.prototype, 'setItem');
+
+			const { result } = renderHook(() =>
+				useMigrainePanel(testDate, onClose, true, prefilledEntry),
+			);
+
+			act(() => {
+				result.current.saveNewEntry();
+			});
+
+			expect(fetchNewEntry).not.toHaveBeenCalled();
+			expect(setItemSpy).toHaveBeenCalledWith(
+				ENTRY_STORAGE_KEY,
+				JSON.stringify({ date: testDate, ...prefilledEntry }),
+			);
+
+			setItemSpy.mockRestore();
 		});
 	});
 });

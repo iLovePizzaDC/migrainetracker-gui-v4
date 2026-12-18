@@ -91,4 +91,25 @@ describe('getInitialFormState', () => {
 
 		expect(result).toEqual(prefilled);
 	});
+
+	it('copies the prefilled entry so later edits stay on the form', () => {
+		const prefilled: Entry = {
+			durations: [{ id: 0, startTime: '10:00', endTime: '12:00' }],
+			intensity: INTENSITY_TYPES.HIGH,
+			symptoms: [SYMPTOM_TYPES.NOISE],
+			medicines: mockMedicines,
+			midas: mockMidas,
+		};
+
+		const result = getInitialFormState(prefilled);
+		result.durations[0].startTime = '08:00';
+		result.symptoms.push(SYMPTOM_TYPES.LIGHT);
+		result.medicines[0].taken = 5;
+		result.midas.workMissed = false;
+
+		expect(prefilled.durations[0].startTime).toBe('10:00');
+		expect(prefilled.symptoms).toEqual([SYMPTOM_TYPES.NOISE]);
+		expect(prefilled.medicines[0].taken).toBe(2);
+		expect(prefilled.midas.workMissed).toBe(true);
+	});
 });

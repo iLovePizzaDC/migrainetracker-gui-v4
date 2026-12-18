@@ -51,16 +51,23 @@ function matchesEffectiveness(description: MigraineDescription, filter: EventFil
 	const filtersSpecificMedicine =
 		allowedMedicines.length > 0 && !allowedMedicines.includes(ANY_FILTER_TYPE.ANY);
 
+	const matchesCount = (count: number | undefined) => {
+		if (count === undefined) return false;
+		if (filter.effectiveness === EFFECTIVENESS_TYPES.EFFECTIVE) return count > 0;
+		if (filter.effectiveness === EFFECTIVENESS_TYPES.INEFFECTIVE) return count === 0;
+		return true;
+	};
+
 	if (filtersSpecificMedicine) {
-		return allowedMedicines.every((med) => effectivenessFor(description, med) === filter.effectiveness);
+		return allowedMedicines.every((med) => matchesCount(effectivenessFor(description, med)));
 	}
 
 	const effects = Object.values(description.effectiveness);
 	if (filter.effectiveness === EFFECTIVENESS_TYPES.EFFECTIVE) {
-		return effects.includes(EFFECTIVENESS_TYPES.EFFECTIVE);
+		return effects.some((count) => count > 0);
 	}
 	if (filter.effectiveness === EFFECTIVENESS_TYPES.INEFFECTIVE) {
-		return effects.includes(EFFECTIVENESS_TYPES.INEFFECTIVE);
+		return effects.some((count) => count === 0);
 	}
 
 	return true;

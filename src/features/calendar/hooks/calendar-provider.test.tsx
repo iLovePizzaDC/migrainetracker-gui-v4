@@ -8,11 +8,7 @@ import { useCalendarDate } from '@/features/calendar/hooks/use-calendar-date';
 import { useCalendarEvents } from '@/features/calendar/hooks/use-calendar-events';
 import { useMedDays } from '@/features/calendar/hooks/use-med-days';
 import type { MigraineEvent, ProphylaxisEvent } from '@/features/calendar/types/event';
-import {
-	EFFECTIVENESS_TYPES,
-	INTENSITY_TYPES,
-	SYMPTOM_TYPES,
-} from '@/shared/constants/event/event-details';
+import { INTENSITY_TYPES, SYMPTOM_TYPES } from '@/shared/constants/event/event-details';
 import { MEDICINE_TYPES } from '@/shared/constants/user/medicine';
 import { act, render, renderHook, screen } from '@testing-library/react';
 import { useContext } from 'react';
@@ -55,7 +51,7 @@ const mockEvent = {
 		intensity: INTENSITY_TYPES.HIGH,
 		symptoms: [SYMPTOM_TYPES.NOISE, SYMPTOM_TYPES.LIGHT, SYMPTOM_TYPES.SMELL],
 		medicine: { [mockMedValue]: 1 },
-		effectiveness: { [mockMedValue]: EFFECTIVENESS_TYPES.EFFECTIVE },
+		effectiveness: { [mockMedValue]: 1 },
 		midas: {
 			workMissed: true,
 			workImpaired: false,

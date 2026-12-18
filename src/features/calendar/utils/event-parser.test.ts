@@ -30,7 +30,7 @@ const makeEvent = (overrides: Partial<MigraineEvent['description']> = {}): Migra
 		intensity: INTENSITY_TYPES.HIGH,
 		symptoms: [SYMPTOM_TYPES.NOISE],
 		medicine: { med_a: 1, med_b: 1 },
-		effectiveness: { med_a: 'yes', med_b: 'no' },
+		effectiveness: { med_a: 1, med_b: 0 },
 		midas: {
 			workMissed: true,
 			workImpaired: false,
@@ -70,23 +70,53 @@ describe('parseMigraineEventDescription', () => {
 		});
 	});
 
-	it('reads medicine counts and one effectiveness per abbreviation', () => {
+	it('reads the canonical description object from the API', () => {
 		const result = parseMigraineEventDescription({
 			description: {
 				duration: [{ start: '10', end: '17' }],
 				intensity: 'high',
 				symptoms: ['noi', 'lig'],
 				medicine: { st: 3, suma: 1 },
-				effectiveness: { st: 'yes', suma: 'no' },
+				effectiveness: { st: 1, suma: 0 },
 				midas: { workMissed: false },
 			},
 		} as any);
 
 		expect(result?.duration).toEqual([{ start: 10, end: 17 }]);
 		expect(result?.medicine).toEqual({ st: 3, suma: 1 });
-		expect(result?.effectiveness).toEqual({ st: 'yes', suma: 'no' });
+		expect(result?.effectiveness).toEqual({ st: 1, suma: 0 });
 		expect(result?.symptoms).toEqual(['noi', 'lig']);
 		expect(result?.midas.workMissed).toBe(false);
+	});
+
+	it('keeps one effective dose when two were taken', () => {
+		const result = parseMigraineEventDescription({
+			description: {
+				duration: validDuration,
+				medicine: { st: 2 },
+				effectiveness: { st: 1 },
+			},
+		} as any);
+
+		expect(parseMedicineData(result!.medicine, result!.effectiveness)).toEqual([
+			{
+				medicine: { abbreviation: 'st', label: 'ST' },
+				taken: 2,
+				effectiveness: 1,
+			},
+		]);
+	});
+
+	it('ignores a non-numeric effectiveness label', () => {
+		const result = parseMigraineEventDescription({
+			description: {
+				duration: validDuration,
+				medicine: { st: 2 },
+				effectiveness: { st: 'yes' },
+			},
+		} as any);
+
+		expect(result?.effectiveness).toEqual({});
 	});
 
 	it('leaves symptoms array unchanged', () => {
@@ -151,7 +181,7 @@ describe('parseMigraineEventDescription', () => {
 });
 
 describe('parseProphylaxisEventDescription', () => {
-	it('returns an object description', () => {
+	it('reads a medication and dose object', () => {
 		const result = parseProphylaxisEventDescription({
 			description: { medication: 'Aimovig', dose: '70mg' },
 		} as any);
@@ -159,7 +189,15 @@ describe('parseProphylaxisEventDescription', () => {
 		expect(result).toEqual({ medication: 'Aimovig', dose: '70mg' });
 	});
 
-	it('returns null when description is not a prophylaxis object', () => {
+	it('returns null when description is still calendar text', () => {
+		const result = parseProphylaxisEventDescription({
+			description: '{"medication":"Aimovig","dose":"70mg"}',
+		} as any);
+
+		expect(result).toBeNull();
+	});
+
+	it('returns null when medication is missing', () => {
 		const result = parseProphylaxisEventDescription({
 			description: { summary: 'Botox' },
 		} as any);
@@ -176,7 +214,7 @@ describe('parseProphylaxisEventDescription', () => {
 
 describe('parseMedicineData', () => {
 	it('maps a single medicine entry correctly', () => {
-		const result = parseMedicineData({ med_a: 1 }, { med_a: 'yes' });
+		const result = parseMedicineData({ med_a: 1 }, { med_a: 1 });
 
 		expect(result).toEqual([
 			{
@@ -187,15 +225,15 @@ describe('parseMedicineData', () => {
 		]);
 	});
 
-	it('keeps the dose count and treats yes as every dose working', () => {
-		const result = parseMedicineData({ med_a: 2 }, { med_a: 'yes' });
+	it('keeps a partial effectiveness count', () => {
+		const result = parseMedicineData({ med_a: 2 }, { med_a: 1 });
 
 		expect(result[0].taken).toBe(2);
-		expect(result[0].effectiveness).toBe(2);
+		expect(result[0].effectiveness).toBe(1);
 	});
 
 	it('handles multiple distinct medicines', () => {
-		const result = parseMedicineData({ med_a: 1, med_b: 1 }, { med_a: 'yes', med_b: 'no' });
+		const result = parseMedicineData({ med_a: 1, med_b: 1 }, { med_a: 1, med_b: 0 });
 
 		expect(result).toHaveLength(2);
 		expect(result.find((m) => m.medicine.abbreviation === 'med_a')?.effectiveness).toBe(1);

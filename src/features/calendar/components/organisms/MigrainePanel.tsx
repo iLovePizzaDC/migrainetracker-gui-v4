@@ -42,6 +42,7 @@ function MigrainePanel({
 		showMedicine,
 		submitNewEntry,
 		saveNewEntry,
+		cancelEdit,
 		requestDelete,
 	} = useMigrainePanel(date, onClose, disabled, prefilled);
 
@@ -56,7 +57,10 @@ function MigrainePanel({
 						onClose={onClose}
 						prefilled={prefilled}
 						areInputsDisabled={areInputsDisabled}
-						setAreInputsDisabled={setAreInputsDisabled}
+						setAreInputsDisabled={(next) => {
+							if (next) cancelEdit();
+							else setAreInputsDisabled(false);
+						}}
 						isLoading={isLoading}
 					/>
 					<div className='grid items-start gap-x-8 gap-y-5 lg:grid-cols-2'>

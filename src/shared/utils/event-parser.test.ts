@@ -8,17 +8,17 @@ const makeMedicine = (abbreviation: string, taken: number, effectiveness: number
 });
 
 describe('formatTakenMedicines', () => {
-	it('counts repeated doses and marks the medicine effective when any dose worked', () => {
+	it('keeps the effectiveness count instead of collapsing it to yes or no', () => {
 		expect(formatTakenMedicines([makeMedicine('st', 2, 1), makeMedicine('suma', 1, 0)])).toEqual({
 			medicine: { st: 2, suma: 1 },
-			effectiveness: { st: 'yes', suma: 'no' },
+			effectiveness: { st: 1, suma: 0 },
 		});
 	});
 
-	it('marks a medicine ineffective when no dose worked', () => {
+	it('keeps a medicine ineffective when no dose worked', () => {
 		expect(formatTakenMedicines([makeMedicine('ibu', 3, 0)])).toEqual({
 			medicine: { ibu: 3 },
-			effectiveness: { ibu: 'no' },
+			effectiveness: { ibu: 0 },
 		});
 	});
 
@@ -30,12 +30,17 @@ describe('formatTakenMedicines', () => {
 		});
 	});
 
-	it('keeps yes when another row of the same medicine did not work', () => {
-		expect(
-			formatTakenMedicines([makeMedicine('ibu', 1, 0), makeMedicine('ibu', 1, 1)]),
-		).toEqual({
+	it('sums effectiveness counts for the same medicine', () => {
+		expect(formatTakenMedicines([makeMedicine('ibu', 1, 0), makeMedicine('ibu', 1, 1)])).toEqual({
 			medicine: { ibu: 2 },
-			effectiveness: { ibu: 'yes' },
+			effectiveness: { ibu: 1 },
+		});
+	});
+
+	it('does not let effectiveness exceed the doses taken', () => {
+		expect(formatTakenMedicines([makeMedicine('ibu', 2, 5)])).toEqual({
+			medicine: { ibu: 2 },
+			effectiveness: { ibu: 2 },
 		});
 	});
 });

@@ -20,8 +20,8 @@ const makeEvent = (overrides: Partial<MigraineEvent['description']> = {}): Migra
 		symptoms: [SYMPTOM_TYPES.NOISE, SYMPTOM_TYPES.LIGHT],
 		medicine: { med_a: 1, med_b: 1 },
 		effectiveness: {
-			med_a: EFFECTIVENESS_TYPES.EFFECTIVE,
-			med_b: EFFECTIVENESS_TYPES.INEFFECTIVE,
+			med_a: 1,
+			med_b: 0,
 		},
 		midas: {
 			workMissed: true,
@@ -159,46 +159,34 @@ describe('filterEvents', () => {
 
 	describe('effectiveness', () => {
 		it('returns true when effectiveness filter is EFFECTIVE and at least one matches', () => {
-			const result = filterEvents(
-				makeEvent({ effectiveness: { med_a: EFFECTIVENESS_TYPES.EFFECTIVE } }),
-				{
-					...defaultFilter,
-					effectiveness: EFFECTIVENESS_TYPES.EFFECTIVE,
-				},
-			);
+			const result = filterEvents(makeEvent({ effectiveness: { med_a: 1 } }), {
+				...defaultFilter,
+				effectiveness: EFFECTIVENESS_TYPES.EFFECTIVE,
+			});
 			expect(result).toBe(true);
 		});
 
 		it('returns false when effectiveness filter is EFFECTIVE but none match', () => {
-			const result = filterEvents(
-				makeEvent({ effectiveness: { med_a: EFFECTIVENESS_TYPES.INEFFECTIVE } }),
-				{
-					...defaultFilter,
-					effectiveness: EFFECTIVENESS_TYPES.EFFECTIVE,
-				},
-			);
+			const result = filterEvents(makeEvent({ effectiveness: { med_a: 0 } }), {
+				...defaultFilter,
+				effectiveness: EFFECTIVENESS_TYPES.EFFECTIVE,
+			});
 			expect(result).toBe(false);
 		});
 
 		it('returns true when effectiveness filter is INEFFECTIVE and at least one matches', () => {
-			const result = filterEvents(
-				makeEvent({ effectiveness: { med_a: EFFECTIVENESS_TYPES.INEFFECTIVE } }),
-				{
-					...defaultFilter,
-					effectiveness: EFFECTIVENESS_TYPES.INEFFECTIVE,
-				},
-			);
+			const result = filterEvents(makeEvent({ effectiveness: { med_a: 0 } }), {
+				...defaultFilter,
+				effectiveness: EFFECTIVENESS_TYPES.INEFFECTIVE,
+			});
 			expect(result).toBe(true);
 		});
 
 		it('returns false when effectiveness filter is INEFFECTIVE but none match', () => {
-			const result = filterEvents(
-				makeEvent({ effectiveness: { med_a: EFFECTIVENESS_TYPES.EFFECTIVE } }),
-				{
-					...defaultFilter,
-					effectiveness: EFFECTIVENESS_TYPES.INEFFECTIVE,
-				},
-			);
+			const result = filterEvents(makeEvent({ effectiveness: { med_a: 1 } }), {
+				...defaultFilter,
+				effectiveness: EFFECTIVENESS_TYPES.INEFFECTIVE,
+			});
 			expect(result).toBe(false);
 		});
 	});
@@ -209,8 +197,8 @@ describe('filterEvents', () => {
 				makeEvent({
 					medicine: { med_a: 1, med_b: 1 },
 					effectiveness: {
-						med_a: EFFECTIVENESS_TYPES.EFFECTIVE,
-						med_b: EFFECTIVENESS_TYPES.INEFFECTIVE,
+						med_a: 1,
+						med_b: 0,
 					},
 				}),
 				{
@@ -227,8 +215,8 @@ describe('filterEvents', () => {
 				makeEvent({
 					medicine: { med_a: 1, med_b: 1 },
 					effectiveness: {
-						med_a: EFFECTIVENESS_TYPES.EFFECTIVE,
-						med_b: EFFECTIVENESS_TYPES.INEFFECTIVE,
+						med_a: 1,
+						med_b: 0,
 					},
 				}),
 				{
@@ -245,8 +233,8 @@ describe('filterEvents', () => {
 				makeEvent({
 					medicine: { med_a: 1, med_b: 1 },
 					effectiveness: {
-						med_a: EFFECTIVENESS_TYPES.EFFECTIVE,
-						med_b: EFFECTIVENESS_TYPES.INEFFECTIVE,
+						med_a: 1,
+						med_b: 0,
 					},
 				}),
 				{
@@ -263,8 +251,8 @@ describe('filterEvents', () => {
 				makeEvent({
 					medicine: { med_a: 1, med_b: 1 },
 					effectiveness: {
-						med_a: EFFECTIVENESS_TYPES.EFFECTIVE,
-						med_b: EFFECTIVENESS_TYPES.EFFECTIVE,
+						med_a: 1,
+						med_b: 1,
 					},
 				}),
 				{
@@ -284,8 +272,8 @@ describe('filterEvents', () => {
 				makeEvent({
 					medicine: { med_a: 1, med_b: 1 },
 					effectiveness: {
-						med_a: EFFECTIVENESS_TYPES.EFFECTIVE,
-						med_b: EFFECTIVENESS_TYPES.INEFFECTIVE,
+						med_a: 1,
+						med_b: 0,
 					},
 				}),
 				{
@@ -305,8 +293,8 @@ describe('filterEvents', () => {
 				makeEvent({
 					medicine: { MED_A: 1, med_b: 1 },
 					effectiveness: {
-						MED_A: EFFECTIVENESS_TYPES.EFFECTIVE,
-						med_b: EFFECTIVENESS_TYPES.INEFFECTIVE,
+						MED_A: 1,
+						med_b: 0,
 					},
 				}),
 				{
@@ -323,8 +311,8 @@ describe('filterEvents', () => {
 				makeEvent({
 					medicine: { med_a: 1, med_b: 1 },
 					effectiveness: {
-						med_a: EFFECTIVENESS_TYPES.EFFECTIVE,
-						med_b: EFFECTIVENESS_TYPES.INEFFECTIVE,
+						med_a: 1,
+						med_b: 0,
 					},
 				}),
 				{
@@ -344,8 +332,8 @@ describe('filterEvents', () => {
 				makeEvent({
 					medicine: { med_a: 1, med_b: 1 },
 					effectiveness: {
-						med_a: EFFECTIVENESS_TYPES.INEFFECTIVE,
-						med_b: EFFECTIVENESS_TYPES.EFFECTIVE,
+						med_a: 0,
+						med_b: 1,
 					},
 				}),
 				{

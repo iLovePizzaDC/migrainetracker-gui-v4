@@ -1,15 +1,9 @@
 import type { StrengthKey } from '@/features/calendar/constants/calendar';
-import type {
-	EffectivenessType,
-	IntensityType,
-	SymptomType,
-} from '@/shared/constants/event/event-details';
+import type { IntensityType, SymptomType } from '@/shared/constants/event/event-details';
 
 export type DatedEvent = {
 	date: Date;
 };
-
-export type DescriptionEffectiveness = EffectivenessType;
 
 export type MigraineDescription = {
 	duration: {
@@ -19,7 +13,7 @@ export type MigraineDescription = {
 	intensity: IntensityType;
 	symptoms: SymptomType[];
 	medicine: Record<string, number>;
-	effectiveness: Record<string, DescriptionEffectiveness>;
+	effectiveness: Record<string, number>;
 	midas: {
 		workMissed: boolean;
 		workImpaired: boolean;

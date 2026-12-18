@@ -1,8 +1,4 @@
-import type {
-	EffectivenessType,
-	IntensityType,
-	SymptomType,
-} from '@/shared/constants/event/event-details';
+import type { IntensityType, SymptomType } from '@/shared/constants/event/event-details';
 import type { ChartType } from '@/shared/types/chart';
 
 type EventCreator = {
@@ -29,11 +25,11 @@ export type Filter = {
 };
 
 export type MigraineEventDescription = {
-	duration: { start: string | number; end: string | number }[];
-	intensity: IntensityType;
-	symptoms: SymptomType[];
-	medicine: Record<string, number>;
-	effectiveness: Record<string, EffectivenessType>;
+	duration?: { start: string | number; end: string | number }[];
+	intensity?: IntensityType;
+	symptoms?: SymptomType[];
+	medicine?: Record<string, number>;
+	effectiveness?: Record<string, number>;
 	midas?: {
 		workMissed?: boolean;
 		workImpaired?: boolean;
