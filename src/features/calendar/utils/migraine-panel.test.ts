@@ -92,6 +92,19 @@ describe('getInitialFormState', () => {
 		expect(result).toEqual(prefilled);
 	});
 
+	it('fills missing lists when a stored draft is incomplete', () => {
+		const result = getInitialFormState({
+			durations: [],
+			medicines: [],
+			midas: DEFAULT_MIDAS,
+		} as Entry);
+
+		expect(result.symptoms).toEqual([]);
+		expect(result.intensity).toBe(INTENSITY_TYPES.MEDIUM);
+		expect(result.durations).toEqual([]);
+		expect(result.midas).toEqual(DEFAULT_MIDAS);
+	});
+
 	it('copies the prefilled entry so later edits stay on the form', () => {
 		const prefilled: Entry = {
 			durations: [{ id: 0, startTime: '10:00', endTime: '12:00' }],

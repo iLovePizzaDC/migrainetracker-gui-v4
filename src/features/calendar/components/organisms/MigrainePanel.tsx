@@ -1,12 +1,12 @@
-import type { Entry } from '@/features/calendar/types/calendar';
-import { useMigrainePanel } from '@/features/calendar/hooks/use-migraine-panel';
 import MigrainePanelHeader from '@/features/calendar/components/molecules/content/MigrainePanelHeader';
 import Durations from '@/features/calendar/components/molecules/forms/Durations';
 import Intensity from '@/features/calendar/components/molecules/forms/Intensity';
-import Symptoms from '@/features/calendar/components/molecules/forms/Symptoms';
 import Medicine from '@/features/calendar/components/molecules/forms/Medicine';
 import Midas from '@/features/calendar/components/molecules/forms/Midas';
+import Symptoms from '@/features/calendar/components/molecules/forms/Symptoms';
 import MigrainePanelActions from '@/features/calendar/components/molecules/MigrainePanelActions';
+import { useMigrainePanel } from '@/features/calendar/hooks/use-migraine-panel';
+import type { Entry } from '@/features/calendar/types/calendar';
 import Reveal from '@/shared/components/atoms/Reveal';
 import SubmitButton from '@/shared/components/atoms/SubmitButton';
 import { FEEDBACK_TYPES } from '@/shared/constants/button/feedback';
@@ -94,7 +94,7 @@ function MigrainePanel({
 					</div>
 					<div className='space-y-3 border-t border-white/[0.06] pt-5'>
 						{canDelete && (
-							<div className='flex flex-wrap items-center gap-3'>
+							<>
 								<SubmitButton
 									type={BUTTON_TYPES.BUTTON}
 									label={isConfirmingDelete ? 'Confirm delete' : 'Delete'}
@@ -109,7 +109,7 @@ function MigrainePanel({
 										Could not delete this day.
 									</p>
 								)}
-							</div>
+							</>
 						)}
 						<div className={areInputsDisabled ? 'invisible pointer-events-none' : undefined}>
 							<MigrainePanelActions

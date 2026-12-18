@@ -5,14 +5,18 @@ import { INTENSITY_TYPES, SYMPTOM_TYPES } from '@/shared/constants/event/event-d
 export function getInitialFormState(prefilled?: Entry | null): Entry {
 	if (prefilled) {
 		return {
-			durations: prefilled.durations.map((duration) => ({ ...duration })),
-			intensity: prefilled.intensity,
-			symptoms: [...prefilled.symptoms],
-			medicines: prefilled.medicines.map((medicine) => ({
-				...medicine,
-				medicine: { ...medicine.medicine },
-			})),
-			midas: { ...prefilled.midas },
+			durations: Array.isArray(prefilled.durations)
+				? prefilled.durations.map((duration) => ({ ...duration }))
+				: [{ ...DEFAULT_DURATION }],
+			intensity: prefilled.intensity ?? INTENSITY_TYPES.MEDIUM,
+			symptoms: Array.isArray(prefilled.symptoms) ? [...prefilled.symptoms] : [],
+			medicines: Array.isArray(prefilled.medicines)
+				? prefilled.medicines.map((medicine) => ({
+						...medicine,
+						medicine: { ...medicine.medicine },
+					}))
+				: [],
+			midas: { ...DEFAULT_MIDAS, ...prefilled.midas },
 		};
 	}
 
