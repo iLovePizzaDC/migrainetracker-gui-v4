@@ -139,6 +139,6 @@ jobs:
       - uses: peter-evans/repository-dispatch@v3
         with:
           token: ${{ secrets.DEPLOY_PAT }}
-          repository: iLovePizzaDC/migraine-deploy
+          repository: iLovePizzaDC/luna-deploy
           event-type: deploy-frontend
           client-payload: '{"tag":"${{ inputs.tag || github.ref_name }}"}'
